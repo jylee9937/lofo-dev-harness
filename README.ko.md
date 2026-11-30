@@ -4,7 +4,7 @@
 
 실제로 운영한 사이드 프로젝트 세 개의 하네스를 합쳤습니다. 프로젝트마다 복사하던 규칙·훅·스킬·스크립트가 서로 갈라지는 문제를 없애는 것이 가장 큰 목표입니다.
 
-> **상태: v0.4.** 협업 모드 프로젝트에서 쓸 수 있습니다. 와이어플로우로 화면을 설계하고 UX를 검토하는 기능과 보안 관문이 들어 있습니다. Next.js·Supabase·Vercel은 전용 프리셋이 있고, 다른 스택은 일반 규칙이 들어갑니다. 자율 모드, QA 모듈, 추가 프리셋이 다음 순서입니다. 설계는 [`docs/design.ko.md`](docs/design.ko.md)에 있습니다. [English README](README.md)
+> **상태: v0.5.** 협업 모드 프로젝트에서 쓸 수 있습니다. 디자인 시스템(Astryx 또는 shadcn/ui) 세팅, 와이어플로우로 화면을 설계하고 UX를 검토하는 기능, 보안 관문이 들어 있습니다. Next.js·Supabase·Vercel은 전용 프리셋이 있고, 다른 스택은 일반 규칙이 들어갑니다. 자율 모드, QA 모듈, 추가 프리셋이 다음 순서입니다. 설계는 [`docs/design.ko.md`](docs/design.ko.md)에 있습니다. [English README](README.md)
 
 ## 설치
 
@@ -31,10 +31,11 @@ Claude Code 2.1.275 이상:
 
 | 명령 | 하는 일 |
 |---|---|
-| `/lofo-dev-harness:init` | 문서 언어, 운영 모드, 프레임워크, DB, 배포 방식, 통과 검사 명령, 함께 쓸 도구, Codex 모델을 하나씩 묻습니다. 그 답으로 `.harness/config.json`을 쓰고 하네스 파일을 만듭니다. 설정을 직접 고친 뒤에는 `--refresh`로 다시 실행합니다. |
+| `/lofo-dev-harness:init` | 문서 언어, 운영 모드, 프레임워크, DB, 배포 방식, 디자인 시스템, 통과 검사 명령, 함께 쓸 도구, Codex 모델을 하나씩 묻습니다. 그 답으로 `.harness/config.json`을 쓰고 하네스 파일을 만듭니다. 설정을 직접 고친 뒤에는 `--refresh`로 다시 실행합니다. |
 | `/lofo-dev-harness:start-task <작업 설명>` | 커밋하지 않은 변경을 확인하고, 기본 브랜치를 최신으로 받고, 브랜치 이름을 제안해 만듭니다. 그다음 하네스를 불러오고 작업이 어느 단계에서 시작하는지 알려 줍니다. |
 | `/lofo-dev-harness:codex-delegate <작업>` | 구현·리뷰·진단을 설정의 모델과 effort로 Codex에 맡깁니다. 결과를 받으면 실제 결과를 찾아 diff를 확인하고 검사를 돌립니다. |
 | `/lofo-dev-harness:security-gate [--launch]` | 인증, 권한, 돈, 비밀값, 개인정보, 업로드, webhook, 권한 마이그레이션을 바꾸는 변경에 씁니다. 자동 검사와 체크리스트를 거친 뒤 독립 검토자(Codex 우선)가 읽기 전용으로 보고 GO/NO-GO를 판정하며, 결과를 기록합니다. GO 전에는 병합하지 않습니다. |
+| `/lofo-dev-harness:design-system [astryx\|shadcn\|other]` | 프로젝트에 맞는 디자인 시스템을 추천하고, 그 라이브러리의 CLI로 설치합니다. `AGENTS.md`로 Claude와 Codex에 연결하고, `design/system.md`를 쓰고, 하네스 문서에 디자인 시스템 규칙을 넣습니다. |
 | `/lofo-dev-harness:wireflow [흐름]` | 요구사항을 와이어플로우로 옮기고 구조 문제를 검사합니다. 그다음 UX를 검토하고, 검토 보드를 만들고, 같은 화면과 검토 표시를 Figma·Pencil·기타 디자인 도구에 그립니다. |
 
 `PreToolUse` 훅은 Claude가 파일을 고치기 직전에 두 가지를 알려 줍니다. 둘 다 작업을 막지 않고, `.harness/config.json`이 없는 프로젝트에서는 아무것도 하지 않습니다.
@@ -64,6 +65,26 @@ Claude Code 2.1.275 이상:
   5. 의존성 취약점 점검
 - **Codex가 검토할 수 없을 때** (기본값 `security.substitute: hold`): Claude 검토자가 먼저 보지만 그 GO는 임시입니다. 병합은 Codex GO나 그 변경에 대한 사용자의 직접 허락을 기다립니다.
 - **검토 후 받아들인 오탐**은 그 파일에 `// security-ok: <규칙> <이유>` 주석을 달아 넘깁니다.
+
+### 디자인 시스템 (`design-system`)
+
+몇 분 안에 실제 디자인 시스템 위에서 시작합니다. Claude와 Codex가 만드는 화면이 같은 모습을 갖게 됩니다.
+
+| | [Astryx](https://astryx.atmeta.com/) | [shadcn/ui](https://ui.shadcn.com/) |
+|---|---|---|
+| 무엇인가 | Meta의 오픈소스 React 디자인 시스템(MIT). 테마, 페이지 템플릿, 코딩 에이전트용 CLI가 있습니다. 베타(0.x) | 컴포넌트 코드를 프로젝트에 복사해 쓰는 Tailwind 기반 도구(MIT). 프리셋, MCP, 공식 skill이 있습니다. 안정적 |
+| 이럴 때 추천 | 새 React 19 프로젝트, 또는 프레임워크 시작 파일만 있는 프로젝트 | Tailwind로 만든 화면이 이미 있을 때, React 19 미만일 때, 안정성이 먼저일 때 |
+
+- **상황별 추천**: 이미 쓰는 라이브러리가 있으면 그대로 두고, 요청이 없으면 옮기지 않습니다. 다른 라이브러리(MUI, Mantine, Chakra UI 등)는 `other`로 기록하고 일반 규칙을 적용합니다.
+- **라이브러리의 CLI로 설치**합니다. 계획을 먼저 보여 줍니다.
+  - Astryx: 코어와 CLI 설치 → `AGENTS.md`에 에이전트 안내 → 테마 → 레이어 순서를 맞춘 전역 CSS와 `<Theme>` → `astryx doctor`
+  - shadcn/ui: 템플릿, base, 프리셋을 플래그로 넘겨 `shadcn init` → 프리셋 코드 기록
+- **에이전트 안내는 한 벌만 둡니다**: Astryx 블록은 `AGENTS.md`에만 들어갑니다(`--agent-docs-path AGENTS.md`). 하네스 블록 옆에 놓이고, `CLAUDE.md`가 이 파일을 가져오므로 Claude와 Codex가 같은 내용을 읽습니다.
+- **규칙이 곳곳에 들어갑니다**:
+  - `AGENTS.md`: 화면은 디자인 시스템의 컴포넌트와 토큰으로 만들고, 새로 만들기 전에 먼저 찾아봅니다.
+  - `docs/dev-harness.md` §5: 라이브러리별 규칙
+  - `design/system.md`: 버전, 테마, 토큰, 커스터마이즈 기록, 디자인 시스템에 없는 것
+- 사용자 전역 설정이나 외부에서 운영하는 MCP 서버는 요청이 있을 때만 추가합니다.
 
 ### 화면 설계와 UX 검토 (`wireflow`)
 
@@ -95,7 +116,7 @@ Claude Code 2.1.275 이상:
 | `.harness/config.json` | 모델명, 통과 검사 명령, QA 포트, 라우팅 패턴을 모은 단일 설정. 커밋합니다. |
 | `AGENTS.md` | `<!-- lofo-dev-harness:start -->`와 `<!-- lofo-dev-harness:end -->` 사이의 하네스 블록. Claude와 Codex가 같이 읽습니다. |
 | `CLAUDE.md` | `@AGENTS.md` 가져오기 |
-| `docs/dev-harness.md` | 역할, 프로세스, 스택별 규칙, 백엔드 협업, 검사, 기록 규칙 (관리 블록) |
+| `docs/dev-harness.md` | 역할, 프로세스, 스택·디자인 시스템 규칙, 백엔드 협업, 검사, 기록 규칙 (관리 블록) |
 | `.gitignore` | 내 컴퓨터에만 해당하는 값을 담는 `.harness/config.local.json`, `.harness/local/` |
 
 다시 렌더링해도 마커 안쪽만 바뀝니다. 마커 바깥에 직접 쓴 내용은 그대로 남습니다.

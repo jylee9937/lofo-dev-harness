@@ -1,0 +1,10 @@
+- shadcn/ui(MIT)를 쓴다. 컴포넌트 코드가 프로젝트 안(`components.json`의 `ui` 경로)으로 복사되므로 우리 코드처럼 고치고 리뷰한다.
+- 프리셋: {{ui_preset}}. 지금 설정은 `{{shadcn_cli}} info --json`과 `{{shadcn_cli}} preset resolve --json`으로 확인한다.
+- 찾는 순서:
+  - 이미 들인 컴포넌트를 먼저 쓴다.
+  - 없으면 `{{shadcn_cli}} docs <컴포넌트>`로 확인하고 `add <컴포넌트>`로 들인다.
+  - 레지스트리 항목은 `view`로 내용을 먼저 읽고 들인다. 외부 레지스트리(`@이름`)의 코드는 외부 의존성이다.
+- 색·반경·글꼴은 전역 CSS의 CSS 변수(`:root`, `.dark`)로만 바꾼다. 유틸리티는 `bg-primary`처럼 토큰 이름으로 쓰고, `bg-[#...]` 같은 임의 값은 쓰지 않는다.
+- `components.json`의 `style`, `baseColor`, `cssVariables`는 처음 정한 뒤 바꿀 수 없다. 바꾸려면 컴포넌트를 지우고 다시 들인다. 테마만 바꿀 때는 `{{shadcn_cli}} apply <프리셋> --only theme`.
+- `add --overwrite`는 고친 내용을 덮어쓴다. 먼저 `--diff`로 차이를 본다.
+- 에이전트 도구: Claude Code에는 MCP(`.mcp.json`)나 공식 skill을 붙일 수 있다. Codex 전역 설정(`~/.codex/config.toml`)은 고치지 않는다. Codex는 위 CLI 명령을 쓴다.

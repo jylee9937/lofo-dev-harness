@@ -4,7 +4,7 @@ A reusable development harness for building software with **Claude Code as the o
 
 It is distilled from the harnesses of three production side projects. The main goal is to stop copied rules, hooks, skills and scripts from drifting apart across projects.
 
-> **Status: v0.4.** Usable for collaborative-mode projects. It includes wireflow-based screen design and UX review, and a security gate. Next.js, Supabase and Vercel have full presets. Other stacks get generic rules. Autonomous mode, the QA module and more presets are next; see [`docs/design.ko.md`](docs/design.ko.md) (Korean). [한국어 README](README.ko.md)
+> **Status: v0.5.** Usable for collaborative-mode projects. It includes design system setup (Astryx or shadcn/ui), wireflow-based screen design and UX review, and a security gate. Next.js, Supabase and Vercel have full presets. Other stacks get generic rules. Autonomous mode, the QA module and more presets are next; see [`docs/design.ko.md`](docs/design.ko.md) (Korean). [한국어 README](README.ko.md)
 
 ## Install
 
@@ -31,10 +31,11 @@ Older versions:
 
 | Command | What it does |
 |---|---|
-| `/lofo-dev-harness:init` | Asks one question at a time: doc language, mode, framework, database, hosting, gate commands, integrations and Codex model. Writes `.harness/config.json`, then generates the harness files. Run it again with `--refresh` after editing the config. |
+| `/lofo-dev-harness:init` | Asks one question at a time: doc language, mode, framework, database, hosting, design system, gate commands, integrations and Codex model. Writes `.harness/config.json`, then generates the harness files. Run it again with `--refresh` after editing the config. |
 | `/lofo-dev-harness:start-task <task>` | Checks for uncommitted work, updates the default branch, proposes and creates a branch, loads the harness, and tells you which process stage the task starts at. |
 | `/lofo-dev-harness:codex-delegate <task>` | Sends implementation, review or diagnosis to Codex with the configured model and effort. Then it collects the real result, checks the diff and runs the gates. |
 | `/lofo-dev-harness:security-gate [--launch]` | For changes to auth, permissions, money, secrets, personal data, uploads, webhooks or permission migrations. Runs automated checks and the checklist, gets an independent read-only review (Codex first) ending in GO or NO-GO, and records it. Nothing merges before GO. |
+| `/lofo-dev-harness:design-system [astryx\|shadcn\|other]` | Recommends a design system for the project, installs it with the library's own CLI, connects it to Claude and Codex through `AGENTS.md`, writes `design/system.md`, and adds the design system rules to the harness docs. |
 | `/lofo-dev-harness:wireflow [flow]` | Turns requirements into a wireflow and checks it for structural problems. It then runs a UX review, renders a review board, and mirrors the screens and review marks into Figma, Pencil or any other design tool. |
 
 A `PreToolUse` hook gives Claude two reminders before it edits a file. Neither one ever blocks, and the hook stays silent in projects without `.harness/config.json`.
@@ -64,6 +65,26 @@ A `PreToolUse` hook gives Claude two reminders before it edits a file. Neither o
   5. dependency audit
 - **When Codex cannot review** (default `security.substitute: hold`), a Claude reviewer looks first. Its GO is only provisional, and merge waits for a Codex GO or the user's explicit approval of that change.
 - **Accepted false positives** are silenced in place with `// security-ok: <rule> <reason>`.
+
+### Design system (`design-system`)
+
+Start a project on a real design system in a few minutes, so screens built by Claude and Codex share one look.
+
+| | [Astryx](https://astryx.atmeta.com/) | [shadcn/ui](https://ui.shadcn.com/) |
+|---|---|---|
+| What it is | Meta's open source React design system (MIT). Ready themes, page templates, and a CLI built for coding agents. Beta (0.x) | Components copied into your project, on Tailwind (MIT). Presets, MCP and an official skill. Stable |
+| Recommended when | A new or starter-only React 19 project | Screens already built with Tailwind, React older than 19, or stability first |
+
+- **Recommendation by situation**: a library already in use is kept, and nothing is migrated unless you ask. Other libraries (MUI, Mantine, Chakra UI and others) are recorded as `other` and get generic rules.
+- **Install with the library's own CLI**, after showing you the plan:
+  - Astryx: core and CLI, agent docs in `AGENTS.md`, a theme, then the layer-ordered global CSS and `<Theme>`, then `astryx doctor`
+  - shadcn/ui: `shadcn init` with the template, base and preset passed as flags, then the preset code is recorded
+- **One copy of the agent docs**: Astryx writes its block into `AGENTS.md` only (`--agent-docs-path AGENTS.md`), next to the harness block. `CLAUDE.md` imports it, so Claude and Codex read the same text.
+- **Rules everywhere**:
+  - `AGENTS.md` says to build screens from the design system's components and tokens, and to look a component up before writing a new one.
+  - `docs/dev-harness.md` §5 carries the library's rules.
+  - `design/system.md` records the version, theme, tokens, customizations and missing components.
+- No user-level settings or hosted MCP servers are added unless you ask.
 
 ### Screen design and UX review (`wireflow`)
 
@@ -95,7 +116,7 @@ A `PreToolUse` hook gives Claude two reminders before it edits a file. Neither o
 | `.harness/config.json` | Single source for model names, gate commands, QA port and routing patterns. Commit it. |
 | `AGENTS.md` | Harness block between `<!-- lofo-dev-harness:start -->` and `<!-- lofo-dev-harness:end -->`. Claude and Codex both read it. |
 | `CLAUDE.md` | `@AGENTS.md` import. |
-| `docs/dev-harness.md` | Roles, process, stack rules, backend collaboration, gates and records, as a managed block. |
+| `docs/dev-harness.md` | Roles, process, stack and design system rules, backend collaboration, gates and records, as a managed block. |
 | `.gitignore` | `.harness/config.local.json` and `.harness/local/` for machine-specific values. |
 
 Re-rendering only rewrites text between the markers. Your own notes outside them are kept.

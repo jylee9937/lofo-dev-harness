@@ -33,6 +33,7 @@
     "handoffMaxKb": 40
   },
   "integrations": { "notes": "obsidian", "design": "figma", "gstack": true, "tasks": "none" },
+  "designSystem": { "library": "astryx", "theme": "neutral" },
   "security": {
     "reviewsDir": "docs/security/reviews",
     "decisions": "docs/security/decisions.md",

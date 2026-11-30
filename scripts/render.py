@@ -4,7 +4,8 @@
 Writes or refreshes, inside a project:
   AGENTS.md            the managed harness block (between the lofo-dev-harness markers)
   CLAUDE.md            makes sure it imports @AGENTS.md
-  <docs.devHarness>    the dev-harness doc, as a managed block (default docs/dev-harness.md)
+  <docs.devHarness>    the dev-harness doc, as a managed block (default docs/dev-harness.md),
+                       including the design system section from designSystem
   .gitignore           local-only harness files
 
 Text outside the markers is never touched. Standard library only, Python 3.8+.
@@ -39,14 +40,28 @@ EFFORTS = ("minimal", "low", "medium", "high", "xhigh")
 NOTES = ("none", "obsidian", "notion", "other")
 DESIGNS = ("none", "figma", "pencil", "other")
 TASKS = ("none", "ticktick", "github-issues", "other")
+UI_LIBRARIES = ("astryx", "shadcn", "other", "none")
 TOP_LEVEL_KEYS = {
     "$schema", "version", "language", "mode", "stack", "models", "gates", "e2e",
-    "qa", "codexRouting", "docs", "integrations", "security", "autonomous",
+    "qa", "codexRouting", "docs", "integrations", "designSystem", "security", "autonomous",
 }
 SUBSTITUTES = ("hold", "wait", "allow")
 AUDIT_LEVELS = ("low", "moderate", "high", "critical")
 
 DEV_CMD = {"pnpm": "pnpm dev", "npm": "npm run dev", "yarn": "yarn dev", "bun": "bun run dev"}
+# The unscoped `npx astryx` runs an unrelated npm package, so npm and bun use the scoped name.
+ASTRYX_CLI = {
+    "pnpm": "pnpm exec astryx",
+    "npm": "npx @astryxdesign/cli",
+    "yarn": "yarn astryx",
+    "bun": "bunx @astryxdesign/cli",
+}
+SHADCN_CLI = {
+    "pnpm": "pnpm dlx shadcn@latest",
+    "npm": "npx shadcn@latest",
+    "yarn": "yarn dlx shadcn@latest",
+    "bun": "bunx --bun shadcn@latest",
+}
 
 PROPER_NAMES = {
     "nextjs": "Next.js",
@@ -62,6 +77,8 @@ PROPER_NAMES = {
     "pencil": "Pencil",
     "ticktick": "TickTick",
     "github-issues": "GitHub Issues",
+    "astryx": "Astryx",
+    "shadcn": "shadcn/ui",
 }
 
 LABELS = {
@@ -86,6 +103,12 @@ LABELS = {
             "pencil": "Pencil(.pen)에 같은 화면, 화살표, 검토 표시를 그린다. .pen 파일은 Pencil MCP로만 연다.",
             "other": "디자인 도구에서 화면 이미지를 내보내 보드에서 와이어프레임과 함께 본다.",
             "none": "디자인 도구 없이 HTML 보드에서 검토한다.",
+        },
+        "ui_unset": "아직 정하지 않음 (`/lofo-dev-harness:design-system`에서 고른다)",
+        "ui_lookup": {
+            "astryx": "`{astryx_cli} search <키워드>`",
+            "shadcn": "이미 들인 컴포넌트를 먼저 보고, 없으면 `{shadcn_cli} add <이름>`",
+            "other": "방법은 `{doc}`",
         },
         "notes_where": {
             "none": "`docs/`의 결정 기록",
@@ -133,6 +156,12 @@ LABELS = {
             "pencil": "Draw the same screens, arrows and review marks in Pencil (.pen). Open .pen files only through the Pencil MCP.",
             "other": "Export screen images from the design tool and review them on the board next to the wireframes.",
             "none": "No design tool: review on the HTML board.",
+        },
+        "ui_unset": "not chosen yet (pick one with `/lofo-dev-harness:design-system`)",
+        "ui_lookup": {
+            "astryx": "`{astryx_cli} search <keyword>`",
+            "shadcn": "check the components already added, then `{shadcn_cli} add <name>`",
+            "other": "see `{doc}`",
         },
         "notes_where": {
             "none": "decision records in `docs/`",
@@ -261,6 +290,21 @@ def validate(cfg: object) -> list[str]:
         if "tasks" in integrations:
             enum("integrations.tasks", integrations["tasks"], TASKS)
 
+    design_system = cfg.get("designSystem")
+    if design_system is not None:
+        if not isinstance(design_system, dict):
+            errors.append("designSystem: must be an object")
+        else:
+            for key in sorted(set(design_system) - {"library", "name", "theme", "preset", "doc"}):
+                errors.append(f"designSystem.{key}: unknown key")
+            enum("designSystem.library", design_system.get("library"), UI_LIBRARIES)
+            for key in ("name", "theme", "preset", "doc"):
+                if key in design_system:
+                    nonempty_str(f"designSystem.{key}", design_system[key])
+            doc = design_system.get("doc")
+            if isinstance(doc, str) and (Path(doc).is_absolute() or ".." in Path(doc).parts):
+                errors.append("designSystem.doc: must be a path inside the project")
+
     security = cfg.get("security") or {}
     if isinstance(security, dict):
         if "substitute" in security:
@@ -321,6 +365,15 @@ def build_context(cfg: dict) -> tuple[str, dict, dict]:
     if tasks != "none":
         lines.append("- " + labels["integration"]["tasks"].format(name=display_name(tasks, labels)))
 
+    design_system = cfg.get("designSystem") or {}
+    ui = design_system.get("library", "none")
+    pm = stack["packageManager"]
+    design_doc = design_system.get("doc", "design/system.md")
+    ui_name = design_system.get("name") if ui == "other" and design_system.get("name") else display_name(ui, labels)
+    ui_lookup = labels["ui_lookup"].get(ui, "").format(
+        astryx_cli=ASTRYX_CLI[pm], shadcn_cli=SHADCN_CLI[pm], doc=design_doc
+    )
+
     notes_where = (
         labels["notes_where"]["none"]
         if notes == "none"
@@ -348,6 +401,13 @@ def build_context(cfg: dict) -> tuple[str, dict, dict]:
         "reviews_dir": (cfg.get("security") or {}).get("reviewsDir", "docs/security/reviews"),
         "substitute_rule": labels["substitute"][(cfg.get("security") or {}).get("substitute", "hold")],
         "audit_level": (cfg.get("security") or {}).get("auditLevel", "high"),
+        "ui_name": ui_name,
+        "ui_theme": f"`{design_system['theme']}`" if design_system.get("theme") else labels["ui_unset"],
+        "ui_preset": f"`{design_system['preset']}`" if design_system.get("preset") else labels["ui_unset"],
+        "ui_lookup": ui_lookup,
+        "design_doc": design_doc,
+        "astryx_cli": ASTRYX_CLI[pm],
+        "shadcn_cli": SHADCN_CLI[pm],
         "notes_where": notes_where,
         "integrations_list": "\n".join(lines) if lines else labels["integration"]["empty"],
     }
@@ -357,6 +417,7 @@ def build_context(cfg: dict) -> tuple[str, dict, dict]:
         "autonomous": cfg["mode"] == "autonomous",
         "gstack": gstack,
         "e2e": bool(e2e),
+        "ui": ui != "none",
     }
     return lang, ctx, flags
 
@@ -423,6 +484,9 @@ def render_documents(cfg: dict) -> dict:
         "framework_section": preset_fragment(lang, "framework", stack["framework"]),
         "db_section": preset_fragment(lang, "db", stack["db"]),
         "hosting_section": preset_fragment(lang, "hosting", stack["hosting"]),
+        "design_section": preset_fragment(
+            lang, "design", (cfg.get("designSystem") or {}).get("library", "none")
+        ),
     }
     note = LABELS[lang]["managed_note"]
     agents = fill(read_fragment(lang, "AGENTS.block.md"), ctx, flags, sections)

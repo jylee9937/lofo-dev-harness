@@ -110,6 +110,12 @@ C. 웹사이트          (따로 발전한 자율 운영형: "AI가 만들고 �
 9. **보안 관문의 대체 검토** (2026-11-24): 기본값은 `hold`다. Codex가 검토할 수 없으면 Claude 독립 검토자가 먼저 보지만 그 GO는 '임시'다. Codex GO나 그 변경에 대한 사용자의 직접 허락(기록) 전에는 병합·배포하지 않는다. 설정으로 `wait`(대체 없음)나 `allow`(Claude GO 인정)로 바꿀 수 있다.
    - 근거: C 프로젝트 하네스에서 Claude 대체 GO를 Codex가 NO-GO로 뒤집은 일이 세 번 있었다.
    - 체크리스트 맨 앞에는 출시 전 필수 다섯 가지(입력 검증, 로그인 시도 제한, 비밀번호 해시, 업로드 제한, 의존성 취약점)를 둔다.
+10. **디자인 시스템** (2026-11-25): [Astryx](https://astryx.atmeta.com/)(Meta 오픈소스, MIT, 베타)로 빠르게 시작할 수 있게 하고, shadcn/ui도 추천 대상에 둔다. 추천은 **상황별**로 한다.
+   - 이미 쓰는 라이브러리가 있으면 유지한다.
+   - React 19 미만이거나 Tailwind로 만든 화면이 이미 있으면 shadcn/ui를 권한다.
+   - 새 React 19 프로젝트(시작 파일만 있는 경우 포함)에는 Astryx를 권한다.
+   - 설치는 각 라이브러리의 CLI가 하고, 하네스는 고르는 기준과 연결 방식만 정한다. Astryx 에이전트 안내는 `AGENTS.md`에만 둬서 Claude와 Codex가 같은 한 벌을 읽게 한다.
+   - 사용자 전역 설정과 외부 운영 MCP는 요청할 때만 쓴다.
 
 ## 7. 저장소 구조안
 
@@ -127,6 +133,8 @@ lofo-dev-harness/
 │  ├─ wireflow/                ✅ 흐름 작성 → 검사 → UX 검토 → 보드 → 디자인 도구 표시 → 수정 요청 반영
 │  │  └─ references/           ✅ UX 체크리스트, 디자인 도구별(Figma, Pencil, 기타) 표시 규칙
 │  ├─ security-gate/           ✅ ★ 관문: 자동 검사 → 체크리스트(필수 다섯 가지) → 독립 검토 GO/NO-GO → 기록
+│  ├─ design-system/           ✅ 상황별 추천(Astryx·shadcn/ui·기타) → 라이브러리 CLI로 설치 → AGENTS.md 연결 → design/system.md
+│  │  └─ references/           ✅ 디자인 시스템 비교표
 │  ├─ tech-design/             # 기술설계 문서 6개 섹션, 백엔드 설명 규칙
 │  ├─ qa/                      # L0~L3 QA 단계, findings 형식, 시각 리뷰 루브릭
 │  ├─ handoff/                 # 핸드오프 작성·정리 (크기 상한)
@@ -145,7 +153,9 @@ lofo-dev-harness/
 │  ├─ modes/{collab,autonomous}.md
 │  ├─ framework/{nextjs,_generic}.md
 │  ├─ db/{supabase,none,_generic}.md
-│  └─ hosting/{vercel,_generic}.md
+│  ├─ hosting/{vercel,_generic}.md
+│  ├─ design/{astryx,shadcn,none,_generic}.md
+│  └─ design-system.md         프로젝트 디자인 시스템 문서 틀
 ├─ templates/wireflow/board.html ✅ 검토 보드 템플릿 (외부 의존성 없음, 라이트·다크, 휴대폰 폭)
 ├─ templates/security/review-prompt.md ✅ 독립 보안 검토 지시문 틀 (읽기 전용, 판정 줄)
 ├─ schemas/                    ✅ .harness/config.json 스키마, 흐름(flow.schema.json) 스키마
@@ -176,6 +186,7 @@ init이 프로젝트에 설정 파일 하나를 만들고, 훅·스크립트·�
 | `codexRouting` | 라우팅 훅이 쓰는 경로 정규식 (소스 코드, 제외, 백엔드 민감 경로) |
 | `docs` | 하네스 문서·핸드오프 위치, 핸드오프 크기 상한 |
 | `integrations` | 노트 앱, 디자인 도구, gstack, 할 일 앱 |
+| `designSystem` | 디자인 시스템(astryx/shadcn/other/none), 이름, 테마, 프리셋, 문서 위치. 없으면 `none`과 같음 |
 | `autonomous` | 자율 모드일 때 필수: 시간대, 작업 시간, 정리 시각, 결정 질문 시각, 주간 사용량 상한 |
 
 로컬 경로처럼 내 컴퓨터에만 해당하는 값은 이 파일에 넣지 않고, git에서 제외되는 `.harness/config.local.json`에 둡니다.
@@ -187,9 +198,10 @@ init이 프로젝트에 설정 파일 하나를 만들고, 훅·스크립트·�
 3. 프레임워크: 자동 감지 후 확인
 4. DB·백엔드 (Supabase / Firebase / 직접 운영하는 Postgres / 없음)
 5. 서버·배포 (Vercel / GCP / AWS / 기타)
-6. 통과 검사 명령: `package.json`에서 추측 후 확인
-7. 함께 쓸 도구 (노트 앱, Figma, gstack, 할 일 앱 등, 여러 개 선택)
-8. Codex 사용 여부와 모델
+6. 디자인 시스템 (Astryx / shadcn/ui / 쓰던 것 유지·기타 / 지금은 안 씀): 상황별 추천. 설치와 테마는 `design-system` 스킬이 맡음
+7. 통과 검사 명령: `package.json`에서 추측 후 확인
+8. 함께 쓸 도구 (노트 앱, Figma, gstack, 할 일 앱 등, 여러 개 선택)
+9. Codex 사용 여부와 모델
 
 이미 있는 프로젝트에 적용할 때는 `<!-- lofo-dev-harness:start -->` ~ `<!-- lofo-dev-harness:end -->` 블록 안쪽만 만들거나 다시 씁니다. 프로젝트에서 직접 쓴 규칙은 그대로 둡니다. 예전 하네스 블록과 겹치는 내용이 있으면 init이 목록으로 보여 주고, 지울지 물어봅니다.
 
@@ -199,6 +211,7 @@ init이 프로젝트에 설정 파일 하나를 만들고, 훅·스크립트·�
 2. **core + 협업 모드 + Next/Supabase/Vercel 프리셋** ✅ (v0.2): 세 프로젝트의 공통 부분을 옮기고 개인 정보를 걸러 냄. 프리셋이 없는 스택은 일반 규칙.
 3. **훅과 스킬**: 라우팅 훅, init, start-task, codex-delegate ✅ (v0.2) / security-gate ✅ (v0.4) / tech-design, handoff는 다음
 3-1. **화면 설계·UX 검토** ✅ (v0.3): wireflow 스킬, flow.py, 검토 보드, 디자인 도구 표시 규칙. 클릭 프로토타입은 다음
+3-2. **디자인 시스템** ✅ (v0.5): design-system 스킬, Astryx·shadcn/ui 규칙, init 질문, design/system.md 틀
 4. **QA 모듈**
 5. **자율 모드**: night-shift, Codex 러너 스크립트, worktree 슬롯과 DB 잠금
 6. **추가 프리셋**: Firebase, GCP, AWS

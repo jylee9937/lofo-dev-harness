@@ -1,6 +1,6 @@
 ---
 name: init
-description: Set up or refresh lofo-dev-harness in the current project. Asks the user one question at a time (doc language, mode, framework, database, hosting, gate commands, integrations, Codex), writes .harness/config.json, then generates the AGENTS.md harness block, CLAUDE.md and the dev-harness doc. Use for "set up the harness", "install the harness in this project", "하네스 설치", "하네스 세팅", "하네스 초기화", or after .harness/config.json was edited by hand.
+description: Set up or refresh lofo-dev-harness in the current project. Asks the user one question at a time (doc language, mode, framework, database, hosting, design system, gate commands, integrations, Codex), writes .harness/config.json, then generates the AGENTS.md harness block, CLAUDE.md and the dev-harness doc. Use for "set up the harness", "install the harness in this project", "하네스 설치", "하네스 세팅", "하네스 초기화", or after .harness/config.json was edited by hand.
 argument-hint: "[--refresh]"
 ---
 
@@ -36,6 +36,10 @@ Look at the project first. Detected values become the recommended option of each
 | `vercel.json` or `.vercel/` | hosting `vercel` |
 | `app.yaml`, `cloudbuild.yaml`, `Dockerfile` with Cloud Run notes | hosting `gcp` |
 | `serverless.yml`, `cdk.json`, `amplify/`, `template.yaml` | hosting `aws` |
+| `@astryxdesign/core` dependency | design system `astryx` |
+| `components.json`, or `class-variance-authority` with Radix, Base UI or React Aria | design system `shadcn` |
+| `@mui/material`, `@mantine/core`, `@chakra-ui/react`, `@heroui/react`, `antd` | design system `other` (keep it) |
+| `react` and `tailwindcss` versions, UI files beyond the framework starter | design system recommendation (step 3, question 6) |
 | `package.json` scripts (`lint`, `typecheck`, `test`, `build`, `check:*`) | gate commands |
 | `playwright.config.*` and an e2e script | e2e command |
 | `codex --version` succeeds | Codex available |
@@ -61,14 +65,22 @@ Ask in this order:
 3. **Framework**: the detected one / Next.js / other.
 4. **Database and backend**: Supabase / Firebase / PostgreSQL (self-managed or another host) / none. Only Supabase has a full preset in this version. The others get generic rules; say so.
 5. **Server and deployment**: Vercel / Google Cloud / AWS / other. Only Vercel has a full preset; say so.
-6. **Gate commands**: propose a set built from the `package.json` scripts, in the order lint, typecheck, test, build, then `check:*`. The proposed set is the recommended option; adding or removing is "Other". Give each gate a short lowercase name. Then confirm the e2e command if one was found, or record that there is none.
-7. **Integrations** (`multiSelect: true`): notes app (Obsidian or Notion), design source (Figma or Pencil), gstack review skills, task app (TickTick or GitHub Issues). If a notes app is chosen and the user gives a vault or workspace path, that path is personal. It goes in `.harness/config.local.json` as `"notesPath"`, never in `config.json`.
-8. **Codex**: use Codex (Recommended when `codex` is installed) / do not use Codex. If used, ask for the model next: the value from `~/.codex/config.toml` is the recommended option. Then ask for effort: `xhigh` (Recommended) / `high`. Fallback order defaults to `["opus", "sonnet", "haiku"]`.
+6. **Design system**: Astryx / shadcn/ui / keep the current library or another one / not now.
+   - Recommend by situation, using the table in §2 of `${CLAUDE_PLUGIN_ROOT}/skills/design-system/SKILL.md`. In short:
+     - a library already in use → keep it
+     - React older than 19, or screens already built with Tailwind → shadcn/ui
+     - a new or starter-only React 19 project → Astryx
+   - Give the one-line reason with the recommended option. Say that Astryx is beta.
+   - This only records the choice. Installing it, and picking the theme or preset, happen in `/lofo-dev-harness:design-system` after rendering (step 7).
+7. **Gate commands**: propose a set built from the `package.json` scripts, in the order lint, typecheck, test, build, then `check:*`. The proposed set is the recommended option; adding or removing is "Other". Give each gate a short lowercase name. Then confirm the e2e command if one was found, or record that there is none.
+8. **Integrations** (`multiSelect: true`): notes app (Obsidian or Notion), design source (Figma or Pencil), gstack review skills, task app (TickTick or GitHub Issues). If a notes app is chosen and the user gives a vault or workspace path, that path is personal. It goes in `.harness/config.local.json` as `"notesPath"`, never in `config.json`.
+9. **Codex**: use Codex (Recommended when `codex` is installed) / do not use Codex. If used, ask for the model next: the value from `~/.codex/config.toml` is the recommended option. Then ask for effort: `xhigh` (Recommended) / `high`. Fallback order defaults to `["opus", "sonnet", "haiku"]`.
 
 These are not asked. Mention them in the summary so the user can change them:
 - QA port 3100
 - viewports 390, 768, 1440
 - docs paths, including the wireflow folder `docs.flows` (`design/flows`), and `handoffMaxKb` 40
+- design system doc: `designSystem.doc` = `design/system.md`
 - `security`:
   - `reviewsDir` = `docs/security/reviews`
   - `decisions` = `docs/security/decisions.md`
@@ -82,6 +94,7 @@ These are not asked. Mention them in the summary so the user can change them:
   - `"$schema": "https://raw.githubusercontent.com/jylee9937/lofo-dev-harness/main/schemas/harness-config.schema.json"`
   - `"version": 1`
 - Reference examples are in `${CLAUDE_PLUGIN_ROOT}/examples/`. The schema is `${CLAUDE_PLUGIN_ROOT}/schemas/harness-config.schema.json`.
+- Write the design system answer as `"designSystem": {"library": "astryx" | "shadcn" | "other" | "none"}`. Add `"name"` for `other`. Theme and preset are added later by the design-system skill.
 - If a notes path was given, write `.harness/config.local.json` containing `{"notesPath": "<path>"}`.
 - Show the user a short summary of the config before rendering.
 
@@ -110,7 +123,9 @@ Never delete anything without a yes.
 ## 7. Report
 
 - Files written, with their status.
-- Config summary: stack, mode, Codex model and effort, gates, e2e.
+- Config summary: stack, design system, mode, Codex model and effort, gates, e2e.
 - Defaults you applied, and which parts are generic because no preset exists yet.
-- Next step: `/lofo-dev-harness:start-task <task>`.
+- Next step:
+  - If the design system is Astryx or shadcn/ui and it is not installed yet, offer to run `/lofo-dev-harness:design-system` now.
+  - Otherwise: `/lofo-dev-harness:start-task <task>`.
 - Do not commit. Offer to commit the generated files on a branch.

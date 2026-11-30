@@ -233,6 +233,82 @@ class Variants(ProjectTestCase):
         cfg.pop("security")
         self.assertIn("'임시 GO'", render.render_documents(cfg)["doc_block"], "hold is the default")
 
+    def test_design_system_astryx(self):
+        cfg = copy.deepcopy(EXAMPLE)
+        cfg["designSystem"] = {"library": "astryx", "theme": "neutral"}
+        docs = render.render_documents(cfg)
+        agents, doc = docs["agents_block"], docs["doc_block"]
+        self.assertIn("- 스택: Next.js · Supabase · Vercel · pnpm · Astryx", agents)
+        self.assertIn("5. `design/system.md`", agents)
+        self.assertIn("`pnpm exec astryx search <키워드>`", agents)
+        self.assertIn("### 디자인 시스템: Astryx", doc)
+        self.assertIn("테마: `neutral`", doc)
+        self.assertIn("--agent-docs-path AGENTS.md", doc)
+        self.assertIn("화면은 Astryx의 컴포넌트로 짠다", doc)
+
+    def test_design_system_cli_follows_package_manager(self):
+        cfg = copy.deepcopy(EXAMPLE)
+        cfg["designSystem"] = {"library": "astryx"}
+        for pm, cli in (("npm", "npx @astryxdesign/cli"), ("bun", "bunx @astryxdesign/cli"), ("yarn", "yarn astryx")):
+            cfg["stack"]["packageManager"] = pm
+            with self.subTest(pm=pm):
+                doc = render.render_documents(cfg)["doc_block"]
+                self.assertIn(f"`{cli} doctor`", doc)
+                self.assertNotIn("`npx astryx ", doc, "the unscoped name runs an unrelated package")
+                self.assertIn("아직 정하지 않음", doc, "missing theme says so")
+
+    def test_design_system_shadcn_other_and_none(self):
+        cfg = copy.deepcopy(EXAMPLE)
+        cfg["language"] = "en"
+        cfg["stack"]["packageManager"] = "npm"
+        cfg["designSystem"] = {"library": "shadcn", "preset": "nova", "doc": "docs/ui.md"}
+        docs = render.render_documents(cfg)
+        self.assertIn("### Design system: shadcn/ui", docs["doc_block"])
+        self.assertIn("Preset: `nova`", docs["doc_block"])
+        self.assertIn("`npx shadcn@latest info --json`", docs["doc_block"])
+        self.assertIn("5. `docs/ui.md`", docs["agents_block"])
+        self.assertIn("`npx shadcn@latest add <name>`", docs["agents_block"])
+
+        cfg["designSystem"] = {"library": "other", "name": "Mantine"}
+        docs = render.render_documents(cfg)
+        self.assertIn("### Design system: Mantine", docs["doc_block"])
+        self.assertIn("There is no preset for this design system yet", docs["doc_block"])
+        self.assertIn("· npm · Mantine", docs["agents_block"])
+
+        for design_system in ({"library": "none"}, None):
+            if design_system is None:
+                cfg.pop("designSystem")
+            else:
+                cfg["designSystem"] = design_system
+            with self.subTest(design_system=design_system):
+                docs = render.render_documents(cfg)
+                self.assertIn("No design system has been chosen yet", docs["doc_block"])
+                self.assertNotIn("design/system.md", docs["agents_block"])
+                self.assertIn("- Stack: Next.js · Supabase · Vercel · npm\n", docs["agents_block"])
+
+    def test_design_system_validation(self):
+        cfg = copy.deepcopy(EXAMPLE)
+        cfg["designSystem"] = {"library": "bootstrap", "theme": "", "color": "red", "doc": "../outside.md"}
+        errors = "\n".join(render.validate(cfg))
+        self.assertIn("designSystem.library", errors)
+        self.assertIn("designSystem.theme", errors)
+        self.assertIn("designSystem.color: unknown key", errors)
+        self.assertIn("designSystem.doc: must be a path inside the project", errors)
+        cfg["designSystem"] = "astryx"
+        self.assertIn("designSystem: must be an object", render.validate(cfg))
+
+    def test_every_design_system_renders_cleanly(self):
+        for lang, library, pm in itertools.product(render.LANGS, render.UI_LIBRARIES, render.PACKAGE_MANAGERS):
+            cfg = copy.deepcopy(EXAMPLE)
+            cfg["language"] = lang
+            cfg["stack"]["packageManager"] = pm
+            cfg["designSystem"] = {"library": library}
+            with self.subTest(lang=lang, library=library, pm=pm):
+                self.assertEqual(render.validate(cfg), [])
+                for text in render.render_documents(cfg).values():
+                    self.assertNotIn("{{", text)
+                    self.assertNotIn("\n\n\n", text)
+
     def test_autonomous_example_renders_coming_soon(self):
         self.write_config(AUTONOMOUS)
         code, _, err = self.run_render()

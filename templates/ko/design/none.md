@@ -1,0 +1,2 @@
+- 디자인 시스템을 아직 정하지 않았다. 화면 작업을 시작하기 전에 `/lofo-dev-harness:design-system`으로 고른다. 새 React 프로젝트에는 Astryx를, 이미 Tailwind나 shadcn/ui를 쓰는 프로젝트에는 shadcn/ui를 먼저 권한다.
+- 화면이 없는 프로젝트라면 그대로 둔다.

@@ -107,6 +107,11 @@ The screen-design stage passes when all of these hold:
 
 Link the approved flow from the technical design doc. It is the screen spec that development follows.
 
+When `designSystem` is set in the config, map each approved screen to the design system before development:
+- the page template to start from (for Astryx, `astryx build "<screen>"`)
+- the main components
+Write anything the design system lacks in the "Missing from the design system" table of the design system doc (`designSystem.doc`).
+
 ## Report
 
 - flow file and board path
