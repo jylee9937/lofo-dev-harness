@@ -38,14 +38,16 @@ Older versions:
 | `/lofo-dev-harness:design-system [astryx\|shadcn\|other]` | Recommends a design system for the project, installs it with the library's own CLI, connects it to Claude and Codex through `AGENTS.md`, writes `design/system.md`, and adds the design system rules to the harness docs. |
 | `/lofo-dev-harness:wireflow [flow]` | Turns requirements into a wireflow and checks it for structural problems. It then runs a UX review, renders a review board, and mirrors the screens and review marks into Figma, Pencil or any other design tool. |
 
-A `PreToolUse` hook gives Claude two reminders before it edits a file. Neither one ever blocks, and the hook stays silent in projects without `.harness/config.json`.
-- **Codex first**, for source files when Codex is enabled. The reminder is stronger for backend-sensitive paths.
-- **Security gate**, for security-sensitive paths, whether or not Codex is enabled.
+`PreToolUse` hooks remind Claude of the harness rules at the moment they apply. None of them ever blocks, and they stay silent in projects without `.harness/config.json`.
+- **Codex first**, before editing a source file when Codex is enabled. Small edits (20 lines or fewer) skip it unless the path is backend-sensitive, where the reminder is stronger.
+- **Security gate**, before editing a security-sensitive path, whether or not Codex is enabled.
+- Each of these two shows once per file per session.
+- **Ask first**, before `git commit`, `git push`, `gh pr create|merge` or a deploy (`vercel --prod`, `firebase deploy`, `supabase db push`, `gcloud … deploy`): these happen only when the user asks.
 
 ### Security gate (`security-gate`)
 
 - **`python3 scripts/security.py`** (stdlib only) has five commands:
-  - `scope` decides whether a change is in scope.
+  - `scope` decides whether a change is in scope. Prose and wireflow files (`.md`, `.txt`, `.flow.json`) count by path only, so a plan that mentions payments does not trigger the gate.
   - `scan` flags likely problems in changed files, or in everything with `--all`:
     - secrets and `.env` files in git, including a Supabase `service_role` key (anon keys are ignored)
     - SQL and Supabase filter injection

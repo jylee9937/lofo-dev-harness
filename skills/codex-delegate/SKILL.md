@@ -68,10 +68,11 @@ Agent(subagent_type: "codex:codex-rescue",
 ```bash
 codex exec -m "<model>" -c model_reasoning_effort="<effort>" \
   -s <read-only|workspace-write> -C "$(git rev-parse --show-toplevel)" \
-  -o "<scratch dir>/codex-last.md" "<brief>"
+  -o "<scratch dir>/codex-last.md" "<brief>" < /dev/null
 ```
 
-- For long tasks, run it in the background and send output to a log file in a scratch directory outside the repository.
+- **Always close stdin with `< /dev/null`.** When stdin is a pipe, `codex exec` appends it to the prompt and waits for it to end. A background run that inherits an open pipe hangs with no output.
+- For long tasks, run it in the background and send output to a log file in a scratch directory outside the repository. Check the log once the run should have produced output; an empty log after a few minutes means it is stuck, not slow.
 
 **Neither route works, or Codex hits its limit.** Follow `claudeFallback`:
 - hard calls go to the first model

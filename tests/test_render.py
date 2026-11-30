@@ -64,6 +64,30 @@ class RenderBasics(ProjectTestCase):
         self.assertIn("`docs/security/reviews/<날짜>-<이름>/`", doc)
         self.assertIn("/lofo-dev-harness:security-gate", self.read("AGENTS.md"))
 
+    def test_field_lessons_reach_agents_and_doc(self):
+        # Rules learned from the first project built with the harness.
+        self.write_config(EXAMPLE)
+        self.assertEqual(self.run_render()[0], 0)
+        agents = self.read("AGENTS.md")
+        self.assertIn("처음부터 끝까지 한국어로 쓴다", agents)
+        self.assertIn("대화 요약 뒤에는 보고를 쓰기 전에 언어를 다시 확인한다", agents)
+        self.assertIn("마지막 코드로 돌린 결과만 '통과'로 보고한다", agents)
+        self.assertIn("`.harness/handoff.md`의 START HERE에 한 줄 남긴다", agents)
+        doc = self.read("docs/dev-harness.md")
+        self.assertIn("`< /dev/null`", doc)
+        self.assertIn("대략 20줄 이하", doc)
+        self.assertIn("흐름 파일로 UX 검토를 다시 한다", doc)
+        self.assertIn("처음 쓰는 사람처럼 돌아보게", doc)
+        self.assertIn("병합하거나 배포할 때마다 START HERE에 한 줄", doc)
+        cfg = copy.deepcopy(EXAMPLE)
+        cfg["language"] = "en"
+        self.write_config(cfg)
+        self.assertEqual(self.run_render()[0], 0)
+        agents = self.read("AGENTS.md")
+        self.assertIn("in plain English from start to finish", agents)
+        self.assertIn("passing only from a run on the final code", agents)
+        self.assertIn("close its input (`< /dev/null`)", self.read("docs/dev-harness.md"))
+
     def test_rerun_is_idempotent_and_check_reports(self):
         self.write_config(EXAMPLE)
         self.assertEqual(self.run_render(check=True)[0], 1)

@@ -143,6 +143,20 @@ class Scope(Repo):
         self.assertEqual(code, 0)
         self.assertIn("필요 없음", out)
 
+    def test_doc_words_do_not_require_the_gate(self):
+        # A plan or review record that mentions payments or phone numbers is not code handling them.
+        self.write({
+            "docs/plans/feedback.md": "결제는 없다. 전화번호 뒤 4자리, payment webhook 은 나중에.\n",
+            "docs/notes.txt": "phone number and refund policy\n",
+            "design/flows/order.flow.json": '{"blocks": [{"text": "전화번호"}, {"text": "결제"}]}\n',
+        })
+        sc = sg.scope(self.root, "main", sg.load_config(self.root))
+        self.assertFalse(sc["required"], sc["categories"])
+        # Path rules still apply to docs.
+        self.write({"docs/auth/login.md": "how sign-in works\n"})
+        sc = sg.scope(self.root, "main", sg.load_config(self.root))
+        self.assertIn("docs/auth/login.md", sc["categories"].get("auth", []))
+
     def test_dependency_change_flagged(self):
         self.write({"package.json": '{"dependencies": {"left-pad": "1.3.0"}}\n'})
         sc = sg.scope(self.root, "main", sg.load_config(self.root))

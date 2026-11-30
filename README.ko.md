@@ -38,14 +38,16 @@ Claude Code 2.1.275 이상:
 | `/lofo-dev-harness:design-system [astryx\|shadcn\|other]` | 프로젝트에 맞는 디자인 시스템을 추천하고, 그 라이브러리의 CLI로 설치합니다. `AGENTS.md`로 Claude와 Codex에 연결하고, `design/system.md`를 쓰고, 하네스 문서에 디자인 시스템 규칙을 넣습니다. |
 | `/lofo-dev-harness:wireflow [흐름]` | 요구사항을 와이어플로우로 옮기고 구조 문제를 검사합니다. 그다음 UX를 검토하고, 검토 보드를 만들고, 같은 화면과 검토 표시를 Figma·Pencil·기타 디자인 도구에 그립니다. |
 
-`PreToolUse` 훅은 Claude가 파일을 고치기 직전에 두 가지를 알려 줍니다. 둘 다 작업을 막지 않고, `.harness/config.json`이 없는 프로젝트에서는 아무것도 하지 않습니다.
-- **Codex 먼저**: Codex를 쓰는 프로젝트의 소스 파일에서 알려 줍니다. 백엔드 민감 경로에서는 더 강하게 알려 줍니다.
-- **보안 관문 대상**: 보안 민감 경로에서 Codex 사용 여부와 관계없이 알려 줍니다.
+`PreToolUse` 훅은 하네스 규칙이 필요한 순간에 Claude에게 다시 알려 줍니다. 어느 것도 작업을 막지 않고, `.harness/config.json`이 없는 프로젝트에서는 아무것도 하지 않습니다.
+- **Codex 먼저**: Codex를 쓰는 프로젝트에서 소스 파일을 고치기 직전에 알려 줍니다. 20줄 이하의 작은 수정은 건너뛰고, 백엔드 민감 경로에서는 크기와 상관없이 더 강하게 알려 줍니다.
+- **보안 관문 대상**: 보안 민감 경로를 고치기 직전에 Codex 사용 여부와 관계없이 알려 줍니다.
+- 위 두 알림은 세션마다 파일 하나에 한 번만 뜹니다.
+- **먼저 묻기**: `git commit`, `git push`, `gh pr create|merge`, 배포(`vercel --prod`, `firebase deploy`, `supabase db push`, `gcloud … deploy`) 직전에, 사용자가 요청한 때만 한다는 규칙을 알려 줍니다.
 
 ### 보안 관문 (`security-gate`)
 
 - **`python3 scripts/security.py`** (표준 라이브러리만)에는 명령이 다섯 개 있습니다.
-  - `scope`: 변경이 대상인지 판단합니다.
+  - `scope`: 변경이 대상인지 판단합니다. 글 문서와 화면 흐름 파일(`.md`, `.txt`, `.flow.json`)은 경로로만 판단해서, 결제를 언급한 계획 문서 때문에 관문이 열리지 않습니다.
   - `scan`: 바뀐 파일(또는 `--all`로 전체)에서 의심 지점을 찾습니다.
     - 비밀값과 git에 올라간 `.env`. Supabase `service_role` 키도 잡고, 공개용 anon 키는 무시합니다.
     - SQL·Supabase 필터 인젝션

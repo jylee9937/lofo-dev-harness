@@ -44,6 +44,9 @@ CODE_EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".go", ".rb", "
             ".sql", ".vue", ".svelte", ".swift", ".rs", ".cs"}
 SKIP_PATH = re.compile(r"(^|/)(node_modules|\.next|dist|build|coverage|vendor|\.git|\.harness/local)/")
 LOCKFILE = re.compile(r"(^|/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock|bun\.lockb?)$")
+# Prose and design files: words like "payment" or "전화번호" in a plan, a review record or a
+# wireflow's UI copy are not code that handles them, so scope classifies these by path only.
+DOC_FILE = re.compile(r"\.(md|mdx|markdown|txt|rst|adoc)$|\.flow\.json$", re.I)
 TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|e2e|spec|fixtures)/|\.(test|spec)\.[a-z]+$")
 ENV_FILE = re.compile(r"(^|/)\.env(\.[^/]*)?$")
 ENV_EXAMPLE = re.compile(r"\.(example|sample|template|dist)$")
@@ -349,7 +352,7 @@ def classify(path: str, lines: list[tuple[int, str]], extra: list[str]) -> list[
     for cat, pattern in CATEGORY_PATHS.items():
         if re.search(pattern, path, re.I):
             cats.append(cat)
-    if not LOCKFILE.search(path):
+    if not LOCKFILE.search(path) and not DOC_FILE.search(path):
         for cat, pattern in CATEGORY_CONTENT.items():
             if cat not in cats and re.search(pattern, added):
                 cats.append(cat)
