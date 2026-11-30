@@ -20,7 +20,7 @@
 | Claude (main session) | Splitting work, running the process, final calls, frontend wiring and integration, verifying Codex output, explaining backend choices, records |
 | Claude subagents | Delegated planning, requirements analysis, architecture and code review, code search |
 
-Principle: send implementation, review and diagnosis to Codex first whenever Codex can do it. Claude decides what and why, then verifies, integrates and explains the result. Small mechanical edits Claude does directly.
+Principle: send implementation, review and diagnosis to Codex first whenever Codex can do it. Claude decides what and why, then verifies, integrates and explains the result. Small mechanical edits (roughly 20 lines or fewer, no new logic) Claude does directly. The same goes for small urgent fixes while the service is live.
 
 ### Delegating to Codex
 
@@ -29,6 +29,7 @@ Principle: send implementation, review and diagnosis to Codex first whenever Cod
 - Do not change the global Codex config (`~/.codex/config.toml`). Other projects share it.
 - For diagnosis or review only, delegate read-only. After a write-mode run, check what changed with `git status` and `git log main..HEAD`.
 - If Codex's final message is an empty "done", find the real result in the run log.
+- When running the Codex CLI in the background, close its input (`< /dev/null`). Otherwise Codex waits for input to end and hangs.
 
 ### When Codex is unavailable
 
@@ -67,6 +68,7 @@ How to review: {{#gstack}}gstack skills (plans `/plan-ceo-review`, screens `/pla
 - Design screens with `/lofo-dev-harness:wireflow`. The flow file that turns requirements into screens, arrows and scenarios (`{{flows_dir}}/<flow>.flow.json`) is the source of truth for screen design.
 - Each screen carries review marks: rationale, UX conditions, open decisions, UX issues (S1–S4) and change requests. Screens the requirements do not ask for are marked "AI inferred".
 - `flow.py check` catches broken links, unreachable screens, dead ends and missing recovery paths. On the HTML board, highlight paths, collect change requests per screen and hand them to the AI.
+- After a change to structure that spans screens, such as the app shell or navigation, run the UX review on the flow files again.
 {{#ui}}
 - Build screens from {{ui_name}} components. Once a flow is approved, pick the template and components for each screen, and note anything the design system lacks in `{{design_doc}}`.
 {{/ui}}
@@ -153,6 +155,9 @@ An explanation covers the concept, why this choice, and the alternatives. Decisi
 As one line: `{{gates_chain}}`
 
 - e2e: {{e2e_line}}. e2e is the standard of proof; a manual smoke check does not count.
+- Report gates and e2e as passing only from a run on the final code. If the code changed during a run, run it again from the start.
+- For a new screen or a changed flow, have a subagent with no context walk through it as a first-time user, to find where people get stuck.
+- When a core flow changes (orders, payments, cancellation, permissions), have a subagent look for missing test cases: double taps, late taps, undo, retry after failure.
 - QA runs its dev server on a dedicated port (`{{qa_port}}`), so it never tests a dev server from another worktree by mistake.
 - For anything you could not verify, say why and give the command to run next.
 - End the completion report with how the user can check it themselves (`{{dev_cmd}}` → the URL to open).
@@ -167,6 +172,7 @@ As one line: `{{gates_chain}}`
 
 - Only approved content moves into `docs/`. Work-in-progress thinking stays in the handoff.
 - The top of the handoff file is the next session's starting point ("START HERE").
+- After every merge or deploy, add one line to START HERE (what, how far, what is left), so the next session can pick up right away.
 - Keep the handoff file at {{handoff_max_kb}} KB or less. Move older entries to an archive when it grows past that.
 
 ## 9. Integrations

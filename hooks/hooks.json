@@ -1,5 +1,5 @@
 {
-  "description": "lofo-dev-harness: remind the orchestrator to delegate source edits to Codex (non-blocking, silent unless .harness/config.json enables Codex).",
+  "description": "lofo-dev-harness: non-blocking reminders. Before source edits: delegate to Codex first, and security-gate paths need GO. Before commit, push, PR, merge or deploy: only when the user asks. Silent without .harness/config.json.",
   "hooks": {
     "PreToolUse": [
       {
@@ -8,6 +8,16 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/codex-routing-reminder.py\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/collab-guard.py\"",
             "timeout": 5
           }
         ]

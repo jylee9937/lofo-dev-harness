@@ -141,7 +141,8 @@ lofo-dev-harness/
 │  └─ night-shift/             # 자율 모드 전용: 밤 계획, 아침 정리, 오너 질문 목록
 ├─ hooks/
 │  ├─ hooks.json               ✅
-│  └─ codex-routing-reminder.py ✅ 감시할 경로 패턴을 프로젝트 설정에서 읽음
+│  ├─ codex-routing-reminder.py ✅ 감시할 경로 패턴을 프로젝트 설정에서 읽음. 작은 수정은 건너뛰고 파일마다 세션에 한 번
+│  └─ collab-guard.py          ✅ 커밋·푸시·PR·배포 직전에 "요청한 때만" 알림
 ├─ agents/                     # QA 판단 에이전트 (시각, 흐름, 반박 검증)
 ├─ scripts/
 │  ├─ render.py                ✅ 설정 → AGENTS.md 블록, CLAUDE.md, 하네스 문서, .gitignore
@@ -212,6 +213,7 @@ init이 프로젝트에 설정 파일 하나를 만들고, 훅·스크립트·�
 3. **훅과 스킬**: 라우팅 훅, init, start-task, codex-delegate ✅ (v0.2) / security-gate ✅ (v0.4) / tech-design, handoff는 다음
 3-1. **화면 설계·UX 검토** ✅ (v0.3): wireflow 스킬, flow.py, 검토 보드, 디자인 도구 표시 규칙. 클릭 프로토타입은 다음
 3-2. **디자인 시스템** ✅ (v0.5): design-system 스킬, Astryx·shadcn/ui 규칙, init 질문, design/system.md 틀
+3-3. **첫 적용 회고 반영** (v0.5.1~): 하네스로 처음 만든 서비스(프로젝트 D, 행사용 주문 앱)에서 사용자가 따로 정한 방식을 기본값으로 옮김. A 규칙·버그 ✅ (보고 언어, 마지막 코드 기준 시험 결과, 병합마다 핸드오프, 검증 서브에이전트, Codex 입력 닫기, 훅 소음 줄이기, 커밋 전 확인 훅, 문서 낱말 오판) / B 디자인 / C 배포·운영·Firebase·Vite 프리셋은 다음
 4. **QA 모듈**
 5. **자율 모드**: night-shift, Codex 러너 스크립트, worktree 슬롯과 DB 잠금
 6. **추가 프리셋**: Firebase, GCP, AWS

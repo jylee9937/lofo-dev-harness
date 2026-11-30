@@ -46,9 +46,13 @@ Claude enters through `CLAUDE.md → @AGENTS.md`, and Codex reads this same file
 - Build screens from the design system ({{ui_name}}) components and tokens. Before writing a new component, check whether one exists ({{ui_lookup}}), and never write raw color, spacing or type values in code.
 {{/ui}}
 - When a decision is needed, ask one question at a time with the recommended option first.
+- Write explanations, questions and reports to the user in plain English from start to finish. Keep only file paths, commands and code names as they are. After a long task or a context summary, check the language again before writing the report.
+- If the user does not follow an explanation, do not repeat it; explain again with simpler words and an example.
 
 ## Definition of done
 - All gates pass: `{{gates_chain}}`
 - e2e: {{e2e_line}}
+- Report gates and e2e as passing only from a run on the final code. If the code changed during a run, run it again from the start.
 - For anything you could not verify, say why and give the command to run next.
+- After a merge or a deploy, add one line to START HERE in `{{handoff_path}}`: what, how far, what is left.
 - End the completion report with how the user can check it themselves: `{{dev_cmd}}` → the URL to open.

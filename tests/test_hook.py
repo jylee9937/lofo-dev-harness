@@ -126,6 +126,128 @@ class HookTest(unittest.TestCase):
         self.assertIsNone(self.call("", raw="not json"))
         self.assertIsNone(self.call("", raw=json.dumps({"tool_input": {}})))
 
+    def payload(self, rel, session=None, **tool_input):
+        data = {"tool_name": "Edit", "tool_input": dict(file_path=str(self.project / rel), **tool_input),
+                "cwd": str(self.project)}
+        if session:
+            data["session_id"] = session
+        return json.dumps(data)
+
+    def call_with_state(self, raw):
+        # Keep the once-per-session state inside this test's temp folder.
+        env = dict(os.environ, CLAUDE_PROJECT_DIR=str(self.project), TMPDIR=str(self.project))
+        proc = subprocess.run([sys.executable, str(HOOK)], input=raw, capture_output=True, text=True,
+                              env=env, timeout=10)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"] if proc.stdout.strip() else None
+
+    def test_small_edit_skips_codex_reminder_but_not_backend_or_security(self):
+        self.write_config(EXAMPLE)
+        small = {"old_string": "a\nb", "new_string": "a\nb\nc"}
+        big = {"old_string": "x", "new_string": "\n".join(["line"] * 40)}
+        self.assertIsNone(self.call_with_state(self.payload("src/features/form.tsx", **small)))
+        self.assertIn("Codex 우선", self.call_with_state(self.payload("src/features/form.tsx", **big)))
+        # Backend paths remind even for a one-line edit.
+        self.assertIn("백엔드 민감", self.call_with_state(self.payload("supabase/migrations/0002.sql", **small)))
+        # Security reminder does not depend on size.
+        cfg = copy.deepcopy(EXAMPLE)
+        cfg["models"]["codex"] = {"enabled": False}
+        self.write_config(cfg)
+        self.assertIn("보안 관문", self.call_with_state(self.payload("src/app/login/form.tsx", **small)))
+
+    def test_multiedit_write_and_replace_all_sizes(self):
+        self.write_config(EXAMPLE)
+        many = [{"old_string": "a", "new_string": "\n".join(["b"] * 8)}] * 3
+        self.assertIsNotNone(self.call_with_state(self.payload("src/a.tsx", edits=many)))
+        self.assertIsNone(self.call_with_state(self.payload("src/b.tsx", content="export const b = 1\n")))
+        self.assertIsNotNone(self.call_with_state(self.payload("src/c.tsx", old_string="a", new_string="b",
+                                                               replace_all=True)))
+
+    def test_reminds_once_per_file_per_session(self):
+        self.write_config(EXAMPLE)
+        rel = "supabase/migrations/0003_policies.sql"
+        first = self.call_with_state(self.payload(rel, session="s-1"))
+        self.assertIn("Codex 우선", first)
+        self.assertIn("보안 관문", first)
+        self.assertIsNone(self.call_with_state(self.payload(rel, session="s-1")))
+        # Another file, or another session, reminds again.
+        self.assertIsNotNone(self.call_with_state(self.payload("src/other.tsx", session="s-1")))
+        self.assertIsNotNone(self.call_with_state(self.payload(rel, session="s-2")))
+        # A small edit does not use up the reminder for that file.
+        small = {"old_string": "a", "new_string": "b"}
+        self.assertIsNone(self.call_with_state(self.payload("src/later.tsx", session="s-3", **small)))
+        self.assertIsNotNone(self.call_with_state(self.payload("src/later.tsx", session="s-3")))
+
+
+GUARD = ROOT / "hooks" / "collab-guard.py"
+
+
+class CollabGuardTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.project = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def write_config(self, cfg):
+        (self.project / ".harness").mkdir(exist_ok=True)
+        (self.project / ".harness" / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+
+    def call(self, command, raw=None):
+        stdin = raw if raw is not None else json.dumps(
+            {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(self.project)}
+        )
+        env = dict(os.environ, CLAUDE_PROJECT_DIR=str(self.project))
+        proc = subprocess.run([sys.executable, str(GUARD)], input=stdin, capture_output=True, text=True,
+                              env=env, timeout=10)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"] if proc.stdout.strip() else None
+
+    def test_silent_without_harness(self):
+        self.assertIsNone(self.call("git commit -m x"))
+
+    def test_reminds_on_outward_actions(self):
+        self.write_config(EXAMPLE)
+        cases = {
+            "git commit -m 'feat: x'": "커밋",
+            "git -C repo commit -qF -": "커밋",
+            "git -c user.name=a commit --amend": "커밋",
+            "git push -u origin feat/x": "푸시",
+            "gh pr create --title x": "PR 만들기",
+            "gh pr merge 6 --merge": "PR 만들기",
+            "npx vercel --prod": "배포",
+            "vercel deploy": "배포",
+            "firebase deploy --only database": "배포",
+            "pnpm dlx firebase-tools deploy": "배포",
+            "supabase db push": "배포",
+            "gcloud run deploy api --source .": "배포",
+        }
+        for command, word in cases.items():
+            with self.subTest(command=command):
+                ctx = self.call(command)
+                self.assertIsNotNone(ctx)
+                self.assertIn(word, ctx)
+        both = self.call("git add -A && git commit -m x && git push")
+        self.assertIn("커밋", both)
+        self.assertIn("푸시", both)
+
+    def test_quiet_on_local_commands(self):
+        self.write_config(EXAMPLE)
+        for command in ("git status --short", "git log --oneline -3", "git diff --stat", "git checkout -b feat/x",
+                        "gh pr view 6", "gh pr list", "vercel env ls", "firebase emulators:exec 'pnpm test'",
+                        "supabase db diff", "pnpm build"):
+            with self.subTest(command=command):
+                self.assertIsNone(self.call(command))
+
+    def test_english_and_bad_input(self):
+        cfg = copy.deepcopy(EXAMPLE)
+        cfg["language"] = "en"
+        self.write_config(cfg)
+        self.assertIn("only when the user asks", self.call("git push"))
+        self.assertIsNone(self.call("", raw="not json"))
+        self.assertIsNone(self.call("", raw=json.dumps({"tool_input": {"command": 3}})))
+
 
 if __name__ == "__main__":
     unittest.main()
