@@ -6,7 +6,14 @@ argument-hint: "[flow id | requirements doc | pasted change requests]"
 
 # wireflow
 
-The flow JSON is the source of truth for screens and their review marks. The HTML board and the design tool both show the same content.
+Screens start as a flow JSON. Which copy is the source of truth depends on the stage, set by `integrations.designSource` in `.harness/config.json`:
+
+| `designSource` | Source of truth | Order of a screen change |
+|---|---|---|
+| `flow` (default) | the flow JSON | flow JSON → design tool (mirror) → code |
+| `tool` | the design tool, for how screens look, are laid out and flow | design tool → flow JSON → code → check the code against the design |
+
+In both stages the structure check, the HTML board and the review marks (rationale, conditions, decisions, issues, change requests) live in the flow JSON. The switch to `tool` happens at the stage gate (§8), never silently.
 
 Talk to the user in the project language (`language` in `.harness/config.json`). Write all flow text in that language too.
 
@@ -84,7 +91,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/flow.py" build <flow> [--embed-images]
 
 ## 6. Mirror to the design tool
 
-Use `integrations.design` from `.harness/config.json`, or ask the user once. Follow [references/design-tools.md](references/design-tools.md). The design tool shows the same screens, numbers, arrows and review marks; the flow JSON stays the source of truth.
+Use `integrations.design` from `.harness/config.json`, or ask the user once. Follow [references/design-tools.md](references/design-tools.md). The design tool shows the same screens, numbers, arrows and review marks. While `designSource` is `flow`, the flow JSON wins any difference; once it is `tool`, see §9.
 
 Writing to a cloud design file, such as Figma, is an external write. Confirm with the user before the first write to a file.
 
@@ -94,7 +101,7 @@ When the user pastes a `[wireflow 수정 요청]` or `[wireflow change requests]
 
 1. Check that the `flow:` path and flow ID match the file you are editing.
 2. Add each request to `requests` with its screen and action IDs and `status: "open"`.
-3. Apply the change to the flow, and to the design tool if it is mirrored. Keep IDs stable and leave unrelated screens alone. If a request conflicts with the requirements or a decision, ask the user before applying it.
+3. Apply the change. With `designSource: flow`, change the flow first, then the design tool if it is mirrored. With `designSource: tool`, change the design tool first, then align the flow (§9). Keep IDs stable and leave unrelated screens alone. If a request conflicts with the requirements or a decision, ask the user before applying it.
 4. Mark each request `done` with a one-line `resolution`, or `rejected` with the reason.
 5. Run check and build again. Report what changed by screen number. Tell the user they can clear the requests the board stored locally: right-click the copy button.
 
@@ -107,10 +114,29 @@ The screen-design stage passes when all of these hold:
 
 Link the approved flow from the technical design doc. It is the screen spec that development follows.
 
+**Moving the source of truth.** When `integrations.design` names a design tool and `designSource` is still `flow`, ask one question once the flow passes and visual design starts in the tool:
+- move the source of truth for how screens look, are laid out and flow to the design tool (Recommended once screens are drawn there for real, not only mirrored as wireframes)
+- keep the flow JSON as the source of truth
+
+On a yes, set `"designSource": "tool"` under `integrations` and re-render (`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/render.py" --project "$(git rev-parse --show-toplevel)"`). Tell the user what changes: from now on a screen change starts in the design tool, and the `AGENTS.md` block says so for Claude and Codex.
+
 When `designSystem` is set in the config, map each approved screen to the design system before development:
 - the page template to start from (for Astryx, `astryx build "<screen>"`)
 - the main components
 Write anything the design system lacks in the "Missing from the design system" table of the design system doc (`designSystem.doc`).
+
+## 9. When the design tool is the source
+
+With `designSource: tool`:
+
+1. **Design tool first.** Change the screen there. Writing to a cloud file (Figma) is an external write: confirm with the user before the first write in a session, and never overwrite frames you did not create without asking.
+2. **Align the flow JSON.** Keep screen and action IDs. Update blocks, actions and variants to match the frames, re-export changed screen images, and run `flow.py check`. The board and the review marks stay current this way.
+3. **Then the code.** Build from the frames, using the design system components.
+4. **Check the code against the design.** Open the app on the QA port at the `qa.viewports` widths, put each changed screen next to its frame, and list the differences. Fix them, or record a deliberate difference as a decision.
+5. **Exceptions.**
+   - A bug fix that does not change how a screen looks skips steps 1 and 2.
+   - When it is urgent, such as a request during a live event, the code may ship first with the user's OK. Write "design and flow files to align" in the handoff and align them as soon as the rush is over.
+6. **Drift.** If you find code that changed a screen without the design, say so in the report and ask whether to update the design or revert the code.
 
 ## Report
 

@@ -79,7 +79,7 @@ Start a project on a real design system in a few minutes, so screens built by Cl
 
 - **Recommendation by situation**: a library already in use is kept, and nothing is migrated unless you ask. Other libraries (MUI, Mantine, Chakra UI and others) are recorded as `other` and get generic rules.
 - **Install with the library's own CLI**, after showing you the plan:
-  - Astryx: core and CLI, agent docs in `AGENTS.md`, a theme, then the layer-ordered global CSS and `<Theme>`, then `astryx doctor`
+  - Astryx: core and CLI pinned to an exact version, agent docs in `AGENTS.md`, a theme, then the layer-ordered global CSS and `<Theme>`, a browser support decision (older Safari places menus and tooltips without CSS anchor positioning), then `astryx doctor`
   - shadcn/ui: `shadcn init` with the template, base and preset passed as flags, then the preset code is recorded
 - **One copy of the agent docs**: Astryx writes its block into `AGENTS.md` only (`--agent-docs-path AGENTS.md`), next to the harness block. `CLAUDE.md` imports it, so Claude and Codex read the same text.
 - **Rules everywhere**:
@@ -110,6 +110,8 @@ Start a project on a real design system in a few minutes, so screens built by Cl
   - write change requests per screen and copy them as one block for the AI
 - **Design tools**: the same screens, numbers, arrows and marks are drawn in Figma or Pencil. For any other tool, exported screen images appear on the board.
 - **Stage gate**: screen design passes when checks show no S1/S2, every decision is settled, and the user has reviewed the board.
+- **Source of truth by stage**: the flow file leads until visual design starts. After the stage gate the skill asks whether to move the source of truth for how screens look to the design tool (`integrations.designSource: "tool"`). From then on a screen change goes design tool → flow file → code → check against the design. Urgent fixes during a live event may ship code first, with a handoff note to align the design afterwards.
+- **Figma fonts**: Figma automation may not load a font installed only on your computer. Claude then draws with a fallback, and a small development plugin (`templates/figma/font-swap/`) switches the file back in the Figma desktop app.
 
 ### What `init` generates
 
@@ -133,7 +135,7 @@ Machine-specific values such as local paths never go in `config.json`. They belo
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests       # renderer, hook and wireflow tests
+python3 -m unittest discover -s tests       # renderer, hook, wireflow, security and Figma plugin tests (the plugin test needs node)
 claude plugin validate . --strict           # plugin and marketplace manifests
 claude --plugin-dir .                       # try the plugin from a local checkout
 ```

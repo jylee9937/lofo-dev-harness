@@ -9,6 +9,8 @@
 - Theme or preset: <value>
 - Chosen on: <YYYY-MM-DD>
 - Why: <one line>
+- Supported browsers: <target devices and browsers, and components avoided or replaced for older ones>
+- Fonts: <font names and weights, where they are served from; the fallback font used for automated design-tool edits and the order to switch>
 
 ## Finding components
 

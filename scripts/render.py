@@ -39,6 +39,8 @@ PACKAGE_MANAGERS = ("pnpm", "npm", "yarn", "bun")
 EFFORTS = ("minimal", "low", "medium", "high", "xhigh")
 NOTES = ("none", "obsidian", "notion", "other")
 DESIGNS = ("none", "figma", "pencil", "other")
+# Where the screens' source of truth lives: the wireflow files, or the design tool once visual design starts.
+DESIGN_SOURCES = ("flow", "tool")
 TASKS = ("none", "ticktick", "github-issues", "other")
 UI_LIBRARIES = ("astryx", "shadcn", "other", "none")
 TOP_LEVEL_KEYS = {
@@ -104,6 +106,7 @@ LABELS = {
             "other": "디자인 도구에서 화면 이미지를 내보내 보드에서 와이어프레임과 함께 본다.",
             "none": "디자인 도구 없이 HTML 보드에서 검토한다.",
         },
+        "design_tool_other": "디자인 도구",
         "ui_unset": "아직 정하지 않음 (`/lofo-dev-harness:design-system`에서 고른다)",
         "ui_lookup": {
             "astryx": "`{astryx_cli} search <키워드>`",
@@ -116,7 +119,8 @@ LABELS = {
         },
         "integration": {
             "notes": "맥락·판단 기록: {name}. 경로처럼 내 컴퓨터에만 해당하는 값은 `.harness/config.local.json`에 둔다.",
-            "design": "디자인 기준: {name}. 화면 변경은 디자인에서 먼저 확정하고 코드로 옮긴다.",
+            "design_flow": "디자인 도구: {name}. 지금은 흐름 파일을 따라 그리고, 시안 단계부터 화면 모양의 정본이 된다(§2).",
+            "design_tool": "디자인 정본: {name}. 화면 모양·배치·흐름은 {name}에서 먼저 고친다(§2).",
             "gstack": "검토 게이트: gstack 스킬 (따로 설치). 기획 `/plan-ceo-review`, 화면 `/plan-design-review`, 기술 `/plan-eng-review`.",
             "tasks": "할 일 관리: {name}.",
             "empty": "- 따로 연동한 도구 없음.",
@@ -157,6 +161,7 @@ LABELS = {
             "other": "Export screen images from the design tool and review them on the board next to the wireframes.",
             "none": "No design tool: review on the HTML board.",
         },
+        "design_tool_other": "the design tool",
         "ui_unset": "not chosen yet (pick one with `/lofo-dev-harness:design-system`)",
         "ui_lookup": {
             "astryx": "`{astryx_cli} search <keyword>`",
@@ -169,7 +174,8 @@ LABELS = {
         },
         "integration": {
             "notes": "Context and decision history: {name}. Machine-specific values such as paths go in `.harness/config.local.json`.",
-            "design": "Design source of truth: {name}. Screen changes are approved in the design first, then mirrored in code.",
+            "design_flow": "Design tool: {name}. For now it mirrors the flow files; once visual design starts, it becomes the source of truth for how screens look (§2).",
+            "design_tool": "Design source of truth: {name}. Change how screens look, are laid out or flow in {name} first (§2).",
             "gstack": "Review gates: gstack skills (installed separately). Plans `/plan-ceo-review`, screens `/plan-design-review`, tech `/plan-eng-review`.",
             "tasks": "Task tracking: {name}.",
             "empty": "- No integrations configured.",
@@ -287,6 +293,10 @@ def validate(cfg: object) -> list[str]:
             enum("integrations.notes", integrations["notes"], NOTES)
         if "design" in integrations:
             enum("integrations.design", integrations["design"], DESIGNS)
+        if "designSource" in integrations:
+            enum("integrations.designSource", integrations["designSource"], DESIGN_SOURCES)
+            if integrations["designSource"] == "tool" and integrations.get("design", "none") == "none":
+                errors.append("integrations.designSource: 'tool' needs integrations.design to name the design tool")
         if "tasks" in integrations:
             enum("integrations.tasks", integrations["tasks"], TASKS)
 
@@ -358,8 +368,11 @@ def build_context(cfg: dict) -> tuple[str, dict, dict]:
     lines = []
     if notes != "none":
         lines.append("- " + labels["integration"]["notes"].format(name=display_name(notes, labels)))
+    design_name = labels["design_tool_other"] if design == "other" else display_name(design, labels)
+    tool_source = design != "none" and integrations.get("designSource", "flow") == "tool"
     if design != "none":
-        lines.append("- " + labels["integration"]["design"].format(name=display_name(design, labels)))
+        key = "design_tool" if tool_source else "design_flow"
+        lines.append("- " + labels["integration"][key].format(name=design_name))
     if gstack:
         lines.append("- " + labels["integration"]["gstack"])
     if tasks != "none":
@@ -397,6 +410,7 @@ def build_context(cfg: dict) -> tuple[str, dict, dict]:
         "handoff_max_kb": str(docs.get("handoffMaxKb", 40)),
         "design_source": labels["design_source"].get(design, labels["design_source"]["other"]),
         "design_mirror": labels["design_mirror"].get(design, labels["design_mirror"]["other"]),
+        "design_name": design_name,
         "flows_dir": docs.get("flows", "design/flows"),
         "reviews_dir": (cfg.get("security") or {}).get("reviewsDir", "docs/security/reviews"),
         "substitute_rule": labels["substitute"][(cfg.get("security") or {}).get("substitute", "hold")],
@@ -418,6 +432,8 @@ def build_context(cfg: dict) -> tuple[str, dict, dict]:
         "gstack": gstack,
         "e2e": bool(e2e),
         "ui": ui != "none",
+        "design_tool": design != "none",
+        "tool_source": tool_source,
     }
     return lang, ctx, flags
 

@@ -45,6 +45,9 @@ Claude enters through `CLAUDE.md → @AGENTS.md`, and Codex reads this same file
 {{#ui}}
 - Build screens from the design system ({{ui_name}}) components and tokens. Before writing a new component, check whether one exists ({{ui_lookup}}), and never write raw color, spacing or type values in code.
 {{/ui}}
+{{#tool_source}}
+- The source of truth for how screens look, are laid out and flow is {{design_name}}. Change it there first, then align the flow files and the code, and check the screens against it. Bug fixes that do not change the look are the exception.
+{{/tool_source}}
 - When a decision is needed, ask one question at a time with the recommended option first.
 - Write explanations, questions and reports to the user in plain English from start to finish. Keep only file paths, commands and code names as they are. After a long task or a context summary, check the language again before writing the report.
 - If the user does not follow an explanation, do not repeat it; explain again with simpler words and an example.

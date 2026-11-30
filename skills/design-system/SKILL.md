@@ -40,6 +40,7 @@ Talk to the user in the project language (`language` in `.harness/config.json`).
 | `next`, `vite`, `@react-router/*`, `@tanstack/react-start`, `astro` | the shadcn/ui template (`next`, `vite`, `react-router`, `start`, `astro`) |
 | UI files beyond the framework starter (`app/**/page.tsx`, `src/components/**`, and so on) | screens already exist |
 | no `react` dependency | not a React project |
+| the requirements or the user mention a public mobile audience, older users or older phones | older browsers matter (§2, §3a step 6) |
 
 Read the package manager from `stack.packageManager`, or from the lockfile.
 
@@ -54,6 +55,7 @@ Pick the first row that matches. Tell the user the reason in one line.
 | React older than 19 | shadcn/ui | Astryx needs React 19 |
 | Screens already built with Tailwind utilities | shadcn/ui | It is built on Tailwind, so the existing screens fit |
 | The user says production stability matters most right now | shadcn/ui | Mature and widely used. Astryx is still beta |
+| Older phones matter, and screens need menus, tooltips, dropdowns or date pickers | shadcn/ui | Astryx places those with CSS anchor positioning (Safari 26+, Chrome 125+); on older browsers they open but not next to their trigger. shadcn/ui positions them in JavaScript |
 | New or starter-only React 19 project, with or without Tailwind | **Astryx** | Ready themes and page templates make the first screens fastest, and its CLI is built for coding agents. It is still beta (0.x) |
 
 Ask one question with these options, moving the recommended one to the top:
@@ -62,17 +64,17 @@ Ask one question with these options, moving the recommended one to the top:
 - keep the current library, or another one (record it as `other`)
 - not now
 
-For a side-by-side comparison, or when the user asks about other libraries, read `references/compare.md`.
+If the user still picks Astryx when older phones matter, cover it in §3a step 6. For a side-by-side comparison, or when the user asks about other libraries, read `references/compare.md`.
 
 ## 3a. Astryx
 
-The package managers' commands are `pnpm add` / `npm install` / `yarn add` / `bun add`, with `-D` (`-d` for bun) for dev dependencies.
+The package managers' commands are `pnpm add` / `npm install` / `yarn add` / `bun add`, with `-D` (`-d` for bun) for dev dependencies. While Astryx is 0.x, pin exact versions: `-E` (`--exact` for bun), so every install gets the same release. Upgrade on purpose with the steps under "Changing it later", never right before a launch or an event.
 `<astryx>` below is `pnpm exec astryx` for pnpm, `yarn astryx` for yarn, `npx @astryxdesign/cli` for npm, and `bunx @astryxdesign/cli` for bun. **Never run `npx astryx`**: the unscoped name is an unrelated npm package.
 
 1. **Install the core and the CLI**:
    ```bash
-   <add> @astryxdesign/core @stylexjs/stylex
-   <add -D> @astryxdesign/cli
+   <add -E> @astryxdesign/core @stylexjs/stylex
+   <add -D -E> @astryxdesign/cli
    ```
    pnpm 10 reports "ignored build scripts" for the Astryx packages. Their postinstall only prints a setup hint, so leave them ignored.
 2. **Agent docs**. The CLI asks for this before any Astryx code is written:
@@ -85,7 +87,7 @@ The package managers' commands are `pnpm add` / `npm install` / `yarn add` / `bu
 3. **Pick a theme**: run `<astryx> theme list`, then ask. Put `neutral` first ("muted and minimal; a good starting point"), followed by the themes closest to the look the user described. The gallery is at https://astryx.atmeta.com/themes. A `--theme` argument skips the question.
 4. **Add the theme**:
    ```bash
-   <add> @astryxdesign/theme-<slug>
+   <add -E> @astryxdesign/theme-<slug>
    <astryx> theme add <slug>
    ```
    This generates the `astryx-themes` module (for example `src/astryx-themes.ts`) and prints how to wire it.
@@ -94,7 +96,15 @@ The package managers' commands are `pnpm add` / `npm install` / `yarn add` / `bu
    - Without Tailwind, global CSS imports `@astryxdesign/core/reset.css` and `@astryxdesign/core/astryx.css`. Declare the `@layer` order if there is any other global CSS.
    - `globals.css` must be the **first** import of the root layout, before the `astryx-themes` module. Otherwise the layer order breaks without any error.
    - The root layout wraps the app in `<Theme theme={themes[defaultThemeSlug]}>`, importing `themes` and `defaultThemeSlug` from the generated module.
-6. **Check**:
+6. **Browser support**: read `<astryx> docs browser-support`. If the requirements do not say who the users are, ask. Then:
+   - **Older phones matter (Tier 2: Safari 17–25, Chrome 114–124).** Menus, tooltips, popovers, dropdown selectors and date pickers open but are not positioned next to their trigger. Ask one question:
+     - use BottomSheet or Dialog instead of DropdownMenu, MoreMenu, ContextMenu, Tooltip, Popover and the dropdown selectors (Recommended for mobile-first apps; a project shipped this through a live event)
+     - load an anchor positioning polyfill behind `@supports`
+     - accept overlays that are not positioned
+   - **Even older phones matter (below Safari 17).** `light-dark()` is missing, so theme colors fall back. In 0.7.17 every `light-dark()` sits inside a token definition, so defining your theme's color tokens with plain values (one color scheme) in `defineTheme` brings the colors back. Check this again after an upgrade.
+   - **Mobile web.** The app owns the viewport `<meta>`. With `interactive-widget=resizes-content`, Chrome on Android shrinks the page for the keyboard, so bottom-anchored content stays above it.
+   - Record the choice in the doc's support line (§4).
+7. **Check**:
    - Run `<astryx> doctor`. It exits 1 only when a check fails; warnings, such as a button with no action, still exit 0.
    - Run the build and typecheck gates from the config.
    - Start the app on the QA port and look at one page.
@@ -152,6 +162,8 @@ Notes:
   - the theme or preset
   - the lookup commands
   - where tokens live: CSS variables, the token module, `components.json`
+  - supported browsers, and the components avoided or replaced for older ones (§3a step 6)
+  - fonts: names, weights and where they are served from. For Korean, self-host a subset of the weights the app uses rather than the whole family. If a design tool cannot load the font for automated edits, note the fallback font and the switch order (wireflow `references/design-tools.md`, Fonts)
 - If the doc already exists, update only the summary values and keep everything else. Show the diff.
 
 ## 5. Update the config and render
