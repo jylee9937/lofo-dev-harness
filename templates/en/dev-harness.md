@@ -65,14 +65,24 @@ How to review: {{#gstack}}gstack skills (plans `/plan-ceo-review`, screens `/pla
 
 ### Screen design and UX review
 
-- Design screens with `/lofo-dev-harness:wireflow`. The flow file that turns requirements into screens, arrows and scenarios (`{{flows_dir}}/<flow>.flow.json`) is the source of truth for screen design.
+- Design screens with `/lofo-dev-harness:wireflow`. It starts from flow files that turn requirements into screens, arrows and scenarios (`{{flows_dir}}/<flow>.flow.json`).
+{{^tool_source}}
+- For now the flow files are the source of truth for screen design.{{#design_tool}} Screens in {{design_name}} mirror them. Once a flow is approved and visual design starts in {{design_name}}, the source of truth for how screens look moves there (the wireflow skill asks, then sets `integrations.designSource` to `"tool"`).{{/design_tool}}
+{{/tool_source}}
+{{#tool_source}}
+- **The source of truth for how screens look, are laid out and flow is {{design_name}}.** To change a screen, change it in {{design_name}} first, then align the flow file, then the code, and check the result against {{design_name}}. Bug fixes that do not change the look are exempt.
+- The flow files are a working copy that follows {{design_name}}. Structure checks, the review board and review marks (decisions, issues, change requests) stay in the flow files.
+- When it is urgent (a request during a live event, say), code may ship first with the user's OK. Note "design and flow files to align" in the handoff, and align them as soon as the rush is over.
+{{/tool_source}}
 - Each screen carries review marks: rationale, UX conditions, open decisions, UX issues (S1–S4) and change requests. Screens the requirements do not ask for are marked "AI inferred".
 - `flow.py check` catches broken links, unreachable screens, dead ends and missing recovery paths. On the HTML board, highlight paths, collect change requests per screen and hand them to the AI.
 - After a change to structure that spans screens, such as the app shell or navigation, run the UX review on the flow files again.
 {{#ui}}
 - Build screens from {{ui_name}} components. Once a flow is approved, pick the template and components for each screen, and note anything the design system lacks in `{{design_doc}}`.
 {{/ui}}
+{{^tool_source}}
 - Design tool: {{design_mirror}}
+{{/tool_source}}
 - Passes when checks have no S1/S2, no S1/S2 UX issue is open, every decision is decided or deferred by agreement, and the user has reviewed the board.
 
 ### Required sections of a technical design doc

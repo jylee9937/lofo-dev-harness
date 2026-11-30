@@ -159,6 +159,7 @@ lofo-dev-harness/
 │  └─ design-system.md         프로젝트 디자인 시스템 문서 틀
 ├─ templates/wireflow/board.html ✅ 검토 보드 템플릿 (외부 의존성 없음, 라이트·다크, 휴대폰 폭)
 ├─ templates/security/review-prompt.md ✅ 독립 보안 검토 지시문 틀 (읽기 전용, 판정 줄)
+├─ templates/figma/font-swap/  ✅ Figma 글꼴 바꾸기 개발용 플러그인 (자동 작업용 대체 글꼴 ↔ 디자인 글꼴)
 ├─ schemas/                    ✅ .harness/config.json 스키마, 흐름(flow.schema.json) 스키마
 ├─ examples/                   ✅ 설정 예시, 예시 흐름(flows/study-group.flow.json)
 ├─ tests/                      ✅ 렌더러·훅·흐름 테스트 (unittest)
@@ -186,7 +187,7 @@ init이 프로젝트에 설정 파일 하나를 만들고, 훅·스크립트·�
 | `qa` | QA 전용 포트, 시각 리뷰 뷰포트 |
 | `codexRouting` | 라우팅 훅이 쓰는 경로 정규식 (소스 코드, 제외, 백엔드 민감 경로) |
 | `docs` | 하네스 문서·핸드오프 위치, 핸드오프 크기 상한 |
-| `integrations` | 노트 앱, 디자인 도구, gstack, 할 일 앱 |
+| `integrations` | 노트 앱, 디자인 도구, 화면 정본(`designSource`: 흐름 파일 → 시안 단계부터 디자인 도구), gstack, 할 일 앱 |
 | `designSystem` | 디자인 시스템(astryx/shadcn/other/none), 이름, 테마, 프리셋, 문서 위치. 없으면 `none`과 같음 |
 | `autonomous` | 자율 모드일 때 필수: 시간대, 작업 시간, 정리 시각, 결정 질문 시각, 주간 사용량 상한 |
 
@@ -213,7 +214,7 @@ init이 프로젝트에 설정 파일 하나를 만들고, 훅·스크립트·�
 3. **훅과 스킬**: 라우팅 훅, init, start-task, codex-delegate ✅ (v0.2) / security-gate ✅ (v0.4) / tech-design, handoff는 다음
 3-1. **화면 설계·UX 검토** ✅ (v0.3): wireflow 스킬, flow.py, 검토 보드, 디자인 도구 표시 규칙. 클릭 프로토타입은 다음
 3-2. **디자인 시스템** ✅ (v0.5): design-system 스킬, Astryx·shadcn/ui 규칙, init 질문, design/system.md 틀
-3-3. **첫 적용 회고 반영** (v0.5.1~): 하네스로 처음 만든 서비스(프로젝트 D, 행사용 주문 앱)에서 사용자가 따로 정한 방식을 기본값으로 옮김. A 규칙·버그 ✅ (보고 언어, 마지막 코드 기준 시험 결과, 병합마다 핸드오프, 검증 서브에이전트, Codex 입력 닫기, 훅 소음 줄이기, 커밋 전 확인 훅, 문서 낱말 오판) / B 디자인 / C 배포·운영·Firebase·Vite 프리셋은 다음
+3-3. **첫 적용 회고 반영** (v0.5.1~): 하네스로 처음 만든 서비스(프로젝트 D, 행사용 주문 앱)에서 사용자가 따로 정한 방식을 기본값으로 옮김. A 규칙·버그 ✅ (보고 언어, 마지막 코드 기준 시험 결과, 병합마다 핸드오프, 검증 서브에이전트, Codex 입력 닫기, 훅 소음 줄이기, 커밋 전 확인 훅, 문서 낱말 오판) / B 디자인 ✅ (v0.5.2: 단계별 화면 정본 `integrations.designSource`, Figma 글꼴 규칙과 글꼴 바꾸기 플러그인, Astryx 버전 고정·지원 브라우저) / C 배포·운영·Firebase·Vite 프리셋은 다음
 4. **QA 모듈**
 5. **자율 모드**: night-shift, Codex 러너 스크립트, worktree 슬롯과 DB 잠금
 6. **추가 프리셋**: Firebase, GCP, AWS

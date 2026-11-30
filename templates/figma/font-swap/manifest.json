@@ -1,0 +1,13 @@
+{
+  "name": "Font swap (lofo-dev-harness)",
+  "id": "lofo-dev-harness-font-swap",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] },
+  "menu": [
+    { "name": "Switch to the design font", "command": "to-design" },
+    { "name": "Switch to the automation font (before Claude edits)", "command": "to-automation" }
+  ]
+}

@@ -79,7 +79,7 @@ Claude Code 2.1.275 이상:
 
 - **상황별 추천**: 이미 쓰는 라이브러리가 있으면 그대로 두고, 요청이 없으면 옮기지 않습니다. 다른 라이브러리(MUI, Mantine, Chakra UI 등)는 `other`로 기록하고 일반 규칙을 적용합니다.
 - **라이브러리의 CLI로 설치**합니다. 계획을 먼저 보여 줍니다.
-  - Astryx: 코어와 CLI 설치 → `AGENTS.md`에 에이전트 안내 → 테마 → 레이어 순서를 맞춘 전역 CSS와 `<Theme>` → `astryx doctor`
+  - Astryx: 버전을 정확히 고정해 코어와 CLI 설치 → `AGENTS.md`에 에이전트 안내 → 테마 → 레이어 순서를 맞춘 전역 CSS와 `<Theme>` → 지원 브라우저 결정(오래된 Safari는 메뉴·툴팁 위치를 못 잡음) → `astryx doctor`
   - shadcn/ui: 템플릿, base, 프리셋을 플래그로 넘겨 `shadcn init` → 프리셋 코드 기록
 - **에이전트 안내는 한 벌만 둡니다**: Astryx 블록은 `AGENTS.md`에만 들어갑니다(`--agent-docs-path AGENTS.md`). 하네스 블록 옆에 놓이고, `CLAUDE.md`가 이 파일을 가져오므로 Claude와 Codex가 같은 내용을 읽습니다.
 - **규칙이 곳곳에 들어갑니다**:
@@ -110,6 +110,8 @@ Claude Code 2.1.275 이상:
   - 화면마다 수정 요청을 적고, 한 번에 복사해 AI에게 넘기기
 - **디자인 도구**: 같은 화면·번호·화살표·검토 표시를 Figma나 Pencil에 그립니다. 다른 도구는 화면 이미지를 내보내 보드에서 함께 봅니다.
 - **통과 기준**: 검사에서 S1/S2가 없고, 결정이 모두 정리됐고, 사용자가 보드를 검토하면 화면 설계 단계를 통과합니다.
+- **단계별 정본**: 시안을 그리기 전까지는 흐름 파일이 정본입니다. 통과 기준을 넘으면 화면 모양의 정본을 디자인 도구로 옮길지 묻습니다(`integrations.designSource: "tool"`). 그 뒤로 화면 변경은 디자인 도구 → 흐름 파일 → 코드 → 시안과 맞대 검수 순서입니다. 행사 중 급한 수정은 코드를 먼저 내보내고, 핸드오프에 맞출 일을 남깁니다.
+- **Figma 글꼴**: Figma 자동 작업은 내 컴퓨터에만 설치된 글꼴을 불러오지 못할 수 있습니다. 그때는 Claude가 대체 글꼴로 그리고, 작은 개발용 플러그인(`templates/figma/font-swap/`)으로 Figma 앱에서 원래 글꼴로 되돌립니다.
 
 ### init이 만드는 파일
 
@@ -133,7 +135,7 @@ Claude Code 2.1.275 이상:
 ## 개발
 
 ```bash
-python3 -m unittest discover -s tests       # 렌더러·훅·와이어플로우 테스트
+python3 -m unittest discover -s tests       # 렌더러·훅·와이어플로우·보안·Figma 플러그인 테스트 (플러그인 테스트는 node 필요)
 claude plugin validate . --strict           # 플러그인·마켓플레이스 매니페스트 검사
 claude --plugin-dir .                       # 로컬 체크아웃으로 플러그인 써 보기
 ```

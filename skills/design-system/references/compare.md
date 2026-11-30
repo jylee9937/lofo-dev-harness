@@ -10,6 +10,7 @@ Facts checked on 2026-11-25. Versions move fast, so confirm against each project
 | License | MIT | MIT |
 | Maturity | Beta, 0.7.x | CLI v4, widely used |
 | Needs | React 19 or later, StyleX | React, Tailwind (current `init` targets v4) |
+| Older browsers | Everything works from Chrome 125, Safari 26, Firefox 147 (Tier 1). From Chrome 114 and Safari 17 (Tier 2), tooltips, menus, popovers and dropdowns open but are not placed next to their trigger (CSS anchor positioning). Below that, theme colors may fall back (`light-dark()`). See `astryx docs browser-support` | The primitives place overlays in JavaScript, so older browsers position them correctly. The floor is Tailwind v4's: Safari 16.4, Chrome 111, Firefox 128 |
 | Primitives underneath | Its own components | Base UI by default, or Radix or React Aria (`--base`) |
 | How the code arrives | npm packages. `swizzle` copies a component's source when you must change it | Each component's source is copied into the project |
 | Look | Ready themes: neutral, butter, chocolate, gothic (dark only), matcha, stone, y2k. Extend with `defineTheme` | Built-in presets: nova, vega, maia, lyra, mira, luma, sera, rhea. Custom codes from ui.shadcn.com/create |

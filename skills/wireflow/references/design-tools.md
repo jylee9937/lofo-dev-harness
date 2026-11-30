@@ -1,6 +1,6 @@
 # Mirroring a wireflow into a design tool
 
-The flow JSON is the source of truth. The design tool shows the same screens, arrows and review marks, so the user can review visuals and UX in one place.
+The design tool shows the same screens, arrows and review marks as the flow JSON, so the user can review visuals and UX in one place. Until visual design starts, the flow JSON is the source of truth; after the stage gate the user may move it to the design tool (`integrations.designSource: "tool"`, see the wireflow skill §8–§9).
 
 ## Rules for every tool
 
@@ -19,7 +19,7 @@ The flow JSON is the source of truth. The design tool shows the same screens, ar
 - **Separate layer**: put arrows and marks in their own layer, section or group named "UX review". It can then be hidden for a pure visual review.
 - **Images**: export each screen frame as PNG to `<docs.flows>/images/<flow id>/<screen id>.png`. Set `image` on that screen in the flow. The HTML board can then switch between wireframe and design.
 - **Privacy**: `design.ref` holds only a file key, page or frame name. Never put a local path or a personal account in the flow.
-- **Changes**: make edits in the flow JSON first, then update the tool. When the user changes something in the tool directly, copy that change back into the flow before the next review round.
+- **Changes**: with `designSource: flow`, edit the flow JSON first, then update the tool; when the user changes something in the tool directly, copy it back into the flow before the next review round. With `designSource: tool`, edit the tool first, then align the flow JSON with the same IDs.
 
 ## Figma
 
@@ -35,6 +35,12 @@ Use the Figma plugin or MCP server for Claude Code.
 - **Review marks**: use native annotations on the frame when the API offers them, with the mark name and text. Otherwise, use small auto-layout label frames in the "UX review" section.
 - **Images**: export frames to PNG, for example with the screenshot or export tool, into the images folder.
 - **Permission**: a Figma file is cloud content. Writing to it is an external write, so confirm with the user before the first write. Never overwrite frames you did not create without asking.
+- **Fonts**: `use_figma` runs in Figma's own environment, which may fail to load a font that is installed only on the user's computer (a Korean font such as Pretendard, for example). Before writing text, call `figma.loadFontAsync` for every font the file's text styles use. If one fails:
+  1. Tell the user. Never swap fonts silently.
+  2. Draw with a font the environment can load that covers the same script (for Korean, `Noto Sans KR`).
+  3. Switch the file back with the font-swap development plugin, run from the Figma desktop app, which sees local fonts. Copy `${CLAUDE_PLUGIN_ROOT}/templates/figma/font-swap/` into the project (for example `design/figma-plugins/font-swap/`), set `DESIGN_FONT` and `AUTOMATION_FONT` at the top of `code.js`, then in the desktop app: Plugins → Development → Import plugin from manifest.
+  4. From then on: "Switch to the automation font" before an automated edit, "Switch to the design font" after it. Write this order in the design system doc.
+- **Library fonts**: a design system's community Figma file may use a font without your script's glyphs. Astryx's text styles use Figtree, which has no Korean. In your copy of the file, switch the text styles to the font the app uses before drawing screens.
 
 ## Pencil (`.pen`)
 

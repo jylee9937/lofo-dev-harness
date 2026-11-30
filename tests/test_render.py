@@ -333,6 +333,56 @@ class Variants(ProjectTestCase):
                     self.assertNotIn("{{", text)
                     self.assertNotIn("\n\n\n", text)
 
+    def test_design_source_flow_then_tool(self):
+        cfg = copy.deepcopy(EXAMPLE)  # Figma, designSource left out = flow
+        docs = render.render_documents(cfg)
+        agents, doc = docs["agents_block"], docs["doc_block"]
+        self.assertIn("지금은 흐름 파일이 화면 설계의 정본이다. Figma에는 같은 화면을 따라 그린다.", doc)
+        self.assertIn("`integrations.designSource`를 `\"tool\"`로 바꾼다", doc)
+        self.assertIn("Figma에 같은 화면, 화살표, 검토 표시를 그린다", doc)
+        self.assertIn("디자인 도구: Figma. 지금은 흐름 파일을 따라 그리고", doc)
+        self.assertNotIn("정본은 Figma 파일이다", agents)
+
+        cfg["integrations"]["designSource"] = "tool"
+        self.assertEqual(render.validate(cfg), [])
+        docs = render.render_documents(cfg)
+        agents, doc = docs["agents_block"], docs["doc_block"]
+        self.assertIn("화면 모양·배치·흐름의 정본은 Figma 파일이다. 바꿀 때는 Figma에서 먼저 고치고", agents)
+        self.assertIn("**화면 모양·배치·흐름의 정본은 Figma 파일이다.**", doc)
+        self.assertIn("\"시안·흐름 파일 맞춤 남음\"", doc)
+        self.assertIn("디자인 정본: Figma. 화면 모양·배치·흐름은 Figma에서 먼저 고친다", doc)
+        self.assertNotIn("Figma에 같은 화면, 화살표, 검토 표시를 그린다", doc, "no mirroring once the tool leads")
+
+        cfg["language"] = "en"
+        cfg["integrations"]["design"] = "other"
+        docs = render.render_documents(cfg)
+        self.assertIn("The source of truth for how screens look, are laid out and flow is the design tool.",
+                      docs["agents_block"])
+
+    def test_design_source_validation_and_no_tool(self):
+        cfg = copy.deepcopy(EXAMPLE)
+        cfg["integrations"]["designSource"] = "figma"
+        self.assertIn("integrations.designSource", "\n".join(render.validate(cfg)))
+        cfg["integrations"] = {"design": "none", "designSource": "tool"}
+        self.assertIn("integrations.designSource: 'tool' needs integrations.design", "\n".join(render.validate(cfg)))
+        cfg["integrations"] = {"design": "none"}
+        doc = render.render_documents(cfg)["doc_block"]
+        self.assertIn("- 지금은 흐름 파일이 화면 설계의 정본이다.\n", doc)
+        self.assertNotIn("시안을 그리기 시작하면", doc)
+
+    def test_every_design_source_renders_cleanly(self):
+        for lang, design, source in itertools.product(render.LANGS, render.DESIGNS, render.DESIGN_SOURCES):
+            if design == "none" and source == "tool":
+                continue
+            cfg = copy.deepcopy(EXAMPLE)
+            cfg["language"] = lang
+            cfg["integrations"] = {"design": design, "designSource": source}
+            with self.subTest(lang=lang, design=design, source=source):
+                self.assertEqual(render.validate(cfg), [])
+                for text in render.render_documents(cfg).values():
+                    self.assertNotIn("{{", text)
+                    self.assertNotIn("\n\n\n", text)
+
     def test_autonomous_example_renders_coming_soon(self):
         self.write_config(AUTONOMOUS)
         code, _, err = self.run_render()

@@ -1,4 +1,5 @@
 - Astryx(Meta 오픈소스, MIT)를 쓴다. React 19 이상과 StyleX가 필요하다.
+- 버전은 정확히 고정한다(`-E`). 베타라서 설치할 때마다 같은 릴리스를 받게 하고, 출시나 행사 직전에는 올리지 않는다.
 - 아직 베타(0.x)다. 버전을 올릴 때는 변경 기록을 읽고, `@astryxdesign/*` 패키지를 모두 같은 릴리스로 올린 뒤 `{{astryx_cli}} upgrade --from <이전 Core 버전> --apply`로 코드를 맞춘다. 테마 패키지마다 짝이 되는 Core 릴리스가 정해져 있다.
 - 테마: {{ui_theme}}. 바꿀 때는 `defineTheme({extends: ...})`로 확장한다.
 - 찾는 순서:
@@ -8,6 +9,7 @@
 - 컴포넌트는 각자의 경로에서 가져온다 (`import {Button} from '@astryxdesign/core/Button'`).
 - 색·간격·글꼴은 토큰(CSS 변수, `@astryxdesign/core/theme/tokens.stylex`)으로만 바꾸고, 값을 직접 쓰지 않는다. 컴포넌트 소스를 고쳐야 하면 `swizzle`을 쓰고 이유를 `{{design_doc}}`에 적는다.
 - 전역 CSS는 `@layer` 순서를 명시하고, 루트 레이아웃의 첫 import로 둔다. 순서가 틀리면 스타일이 오류 없이 깨진다. Tailwind와 함께 쓰는 법은 `{{astryx_cli}} docs styling-libraries/tailwind`에 있다.
+- 메뉴·툴팁·팝오버·드롭다운·날짜 선택은 CSS anchor positioning이 필요하다(Safari 26+, Chrome 125+). 그보다 오래된 브라우저(Safari 17+, Chrome 114+)에서는 열리기는 하지만 누른 자리 옆에 붙지 않는다. 이 프로젝트에서 빼거나 바꾼 컴포넌트는 `{{design_doc}}`의 지원 범위에 있다. 기준은 `{{astryx_cli}} docs browser-support`.
 - 설치 전에는 `npx @astryxdesign/cli`처럼 범위가 붙은 이름만 쓴다. `npx astryx`는 관계없는 다른 패키지를 실행한다.
 - 에이전트 안내: `AGENTS.md`의 Astryx 블록은 `{{astryx_cli}} init --features agents --agent-docs-path AGENTS.md`로 만들고, 버전을 올린 뒤 다시 실행해 갱신한다. Claude와 Codex가 같은 블록을 읽는다.
 - `{{astryx_cli}} doctor`가 설정과 코드를 진단한다. 동작 없는 버튼 같은 문제도 잡는다. 검사가 실패할 때만 1로 끝나므로 검사 명령(`gates`)에 넣을 수 있다.

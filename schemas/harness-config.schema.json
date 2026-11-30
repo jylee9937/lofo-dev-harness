@@ -205,7 +205,12 @@
         "design": {
           "enum": ["none", "figma", "pencil", "other"],
           "default": "none",
-          "description": "Design source of truth."
+          "description": "Design tool used for screens."
+        },
+        "designSource": {
+          "enum": ["flow", "tool"],
+          "default": "flow",
+          "description": "Where the screens' source of truth lives. flow: the wireflow files; the design tool mirrors them. tool: the design tool, once visual design starts; change it first, then align the flow files and the code. /lofo-dev-harness:wireflow asks before switching. 'tool' needs 'design'."
         },
         "gstack": {
           "type": "boolean",
