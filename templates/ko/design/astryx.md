@@ -1,0 +1,13 @@
+- Astryx(Meta 오픈소스, MIT)를 쓴다. React 19 이상과 StyleX가 필요하다.
+- 아직 베타(0.x)다. 버전을 올릴 때는 변경 기록을 읽고, `@astryxdesign/*` 패키지를 모두 같은 릴리스로 올린 뒤 `{{astryx_cli}} upgrade --from <이전 Core 버전> --apply`로 코드를 맞춘다. 테마 패키지마다 짝이 되는 Core 릴리스가 정해져 있다.
+- 테마: {{ui_theme}}. 바꿀 때는 `defineTheme({extends: ...})`로 확장한다.
+- 찾는 순서:
+  - 새 페이지는 `{{astryx_cli}} build "<만들 화면>"`이 알려 주는 템플릿에서 시작한다.
+  - 그 밖의 것은 `{{astryx_cli}} search <키워드>`로 찾고 `component <이름>`으로 쓰는 법을 확인한다.
+  - 설치된 버전의 문서는 `{{astryx_cli}} docs`가 정본이다.
+- 컴포넌트는 각자의 경로에서 가져온다 (`import {Button} from '@astryxdesign/core/Button'`).
+- 색·간격·글꼴은 토큰(CSS 변수, `@astryxdesign/core/theme/tokens.stylex`)으로만 바꾸고, 값을 직접 쓰지 않는다. 컴포넌트 소스를 고쳐야 하면 `swizzle`을 쓰고 이유를 `{{design_doc}}`에 적는다.
+- 전역 CSS는 `@layer` 순서를 명시하고, 루트 레이아웃의 첫 import로 둔다. 순서가 틀리면 스타일이 오류 없이 깨진다. Tailwind와 함께 쓰는 법은 `{{astryx_cli}} docs styling-libraries/tailwind`에 있다.
+- 설치 전에는 `npx @astryxdesign/cli`처럼 범위가 붙은 이름만 쓴다. `npx astryx`는 관계없는 다른 패키지를 실행한다.
+- 에이전트 안내: `AGENTS.md`의 Astryx 블록은 `{{astryx_cli}} init --features agents --agent-docs-path AGENTS.md`로 만들고, 버전을 올린 뒤 다시 실행해 갱신한다. Claude와 Codex가 같은 블록을 읽는다.
+- `{{astryx_cli}} doctor`가 설정과 코드를 진단한다. 동작 없는 버튼 같은 문제도 잡는다. 검사가 실패할 때만 1로 끝나므로 검사 명령(`gates`)에 넣을 수 있다.

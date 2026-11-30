@@ -1,0 +1,13 @@
+- This project uses Astryx (Meta, open source, MIT). It needs React 19 or later and StyleX.
+- It is still in beta (0.x). To upgrade, read the changelog, move every `@astryxdesign/*` package to the same release, then run `{{astryx_cli}} upgrade --from <previous Core version> --apply`. Each theme package names the Core release it works with.
+- Theme: {{ui_theme}}. To change it, extend it with `defineTheme({extends: ...})`.
+- Where to look:
+  - Start a new page from the template `{{astryx_cli}} build "<the screen>"` suggests.
+  - For anything else, find it with `{{astryx_cli}} search <keyword>` and read its usage with `component <Name>`.
+  - `{{astryx_cli}} docs` is the source of truth for the installed version.
+- Import each component from its own entry (`import {Button} from '@astryxdesign/core/Button'`).
+- Change colors, spacing and type only through tokens (CSS variables, `@astryxdesign/core/theme/tokens.stylex`), never with raw values. If a component's source must change, use `swizzle` and write down why in `{{design_doc}}`.
+- Declare the `@layer` order in global CSS, and make it the first import of the root layout. A wrong order breaks styles without any error. For Tailwind, see `{{astryx_cli}} docs styling-libraries/tailwind`.
+- Before the CLI is installed, use only the scoped name, such as `npx @astryxdesign/cli`. `npx astryx` runs an unrelated package.
+- Agent docs: the Astryx block in `AGENTS.md` comes from `{{astryx_cli}} init --features agents --agent-docs-path AGENTS.md`. Run it again after each upgrade. Claude and Codex read the same block.
+- `{{astryx_cli}} doctor` checks the setup and the code, including buttons with no action. It exits 1 only when a check fails, so it can be a gate.

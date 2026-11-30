@@ -2,7 +2,7 @@
 
 Claude enters through `CLAUDE.md → @AGENTS.md`, and Codex reads this same file as its rules. This block takes precedence over the rest of the project's guides. The detailed source of truth is `{{dev_harness_path}}`.
 
-- Stack: {{framework_name}} · {{db_name}} · {{hosting_name}} · {{pm}}
+- Stack: {{framework_name}} · {{db_name}} · {{hosting_name}} · {{pm}}{{#ui}} · {{ui_name}}{{/ui}}
 - Mode: {{mode_name}}
 
 ## Starting work
@@ -16,6 +16,9 @@ Claude enters through `CLAUDE.md → @AGENTS.md`, and Codex reads this same file
 2. `.harness/config.json`: models, gate commands, QA port (model names live only in this file)
 3. `{{handoff_path}}`: where the last session left off (if present)
 4. `{{flows_dir}}/*.flow.json`: approved screens and flows (for UI work)
+{{#ui}}
+5. `{{design_doc}}`: design system, theme and how to find components (for UI work)
+{{/ui}}
 
 ## Roles
 {{#codex}}
@@ -39,6 +42,9 @@ Claude enters through `CLAUDE.md → @AGENTS.md`, and Codex reads this same file
 - Never print secrets or tokens, and never put them in files or commits.
 - For backend work (access rules, migrations, admin keys, server boundaries), explain the concepts and options first and decide together with the user before implementing.
 - Changes in the security gate's scope (auth, authorization, money, secrets, personal data, uploads, webhooks, permission migrations) are not merged or deployed before `/lofo-dev-harness:security-gate` gives GO.
+{{#ui}}
+- Build screens from the design system ({{ui_name}}) components and tokens. Before writing a new component, check whether one exists ({{ui_lookup}}), and never write raw color, spacing or type values in code.
+{{/ui}}
 - When a decision is needed, ask one question at a time with the recommended option first.
 
 ## Definition of done

@@ -1,0 +1,2 @@
+- No design system has been chosen yet. Pick one with `/lofo-dev-harness:design-system` before starting UI work. It recommends Astryx for a new React project and shadcn/ui for a project that already uses Tailwind or shadcn/ui.
+- Leave this as it is if the project has no UI.

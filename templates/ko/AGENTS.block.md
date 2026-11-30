@@ -2,7 +2,7 @@
 
 Claude의 진입점은 `CLAUDE.md → @AGENTS.md`이고, Codex도 이 파일을 같은 규칙으로 읽는다. 이 블록은 프로젝트의 다른 가이드보다 먼저 적용되며, 상세 정본은 `{{dev_harness_path}}`다.
 
-- 스택: {{framework_name}} · {{db_name}} · {{hosting_name}} · {{pm}}
+- 스택: {{framework_name}} · {{db_name}} · {{hosting_name}} · {{pm}}{{#ui}} · {{ui_name}}{{/ui}}
 - 운영 모드: {{mode_name}}
 
 ## 시작
@@ -16,6 +16,9 @@ Claude의 진입점은 `CLAUDE.md → @AGENTS.md`이고, Codex도 이 파일을 
 2. `.harness/config.json`: 모델, 검사 명령, QA 포트 (모델명은 이 파일에만 있다)
 3. `{{handoff_path}}`: 지난 세션이 남긴 시작점 (있으면)
 4. `{{flows_dir}}/*.flow.json`: 확정된 화면과 흐름 (화면 작업일 때)
+{{#ui}}
+5. `{{design_doc}}`: 디자인 시스템, 테마, 컴포넌트 찾는 법 (화면 작업일 때)
+{{/ui}}
 
 ## 역할
 {{#codex}}
@@ -39,6 +42,9 @@ Claude의 진입점은 `CLAUDE.md → @AGENTS.md`이고, Codex도 이 파일을 
 - 비밀값과 토큰은 출력하지 않고, 파일이나 커밋에 넣지 않는다.
 - 백엔드(권한 규칙, 마이그레이션, 관리자 키, 서버 경계)는 개념과 선택지를 먼저 설명하고 사용자와 함께 정한 뒤 구현한다.
 - 보안 관문 대상 변경(인증, 권한, 돈, 비밀값, 개인정보, 업로드, webhook, 권한 마이그레이션)은 `/lofo-dev-harness:security-gate`에서 GO를 받기 전에 병합·배포하지 않는다.
+{{#ui}}
+- 화면은 디자인 시스템({{ui_name}})의 컴포넌트와 토큰으로 만든다. 새 컴포넌트를 만들기 전에 이미 있는지 찾아보고({{ui_lookup}}), 색·간격·글꼴 값을 코드에 직접 쓰지 않는다.
+{{/ui}}
 - 결정이 필요하면 추천을 맨 앞에 둔 선택지로 한 번에 하나씩 묻는다.
 
 ## 완료 기준

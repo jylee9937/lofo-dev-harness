@@ -218,6 +218,42 @@
         }
       }
     },
+    "designSystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["library"],
+      "description": "UI design system, set up with /lofo-dev-harness:design-system. Leaving it out is the same as library 'none'.",
+      "properties": {
+        "library": {
+          "enum": ["astryx", "shadcn", "other", "none"],
+          "description": "astryx: Meta's open source React design system (React 19+, StyleX, themes, page templates). shadcn: shadcn/ui components copied into the project (Tailwind). other: another library, named in 'name'. none: not chosen yet."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "examples": ["Mantine", "MUI", "Chakra UI", "in-house"],
+          "description": "Display name when library is 'other'."
+        },
+        "theme": {
+          "type": "string",
+          "minLength": 1,
+          "examples": ["neutral", "stone", "matcha"],
+          "description": "Astryx theme slug, or the theme name of another library."
+        },
+        "preset": {
+          "type": "string",
+          "minLength": 1,
+          "examples": ["nova", "a1Dg5eFl"],
+          "description": "shadcn/ui preset name or code from ui.shadcn.com/create."
+        },
+        "doc": {
+          "type": "string",
+          "minLength": 1,
+          "default": "design/system.md",
+          "description": "Project design system doc: library, version, theme or preset, where tokens live, how to look up components."
+        }
+      }
+    },
     "security": {
       "type": "object",
       "additionalProperties": false,

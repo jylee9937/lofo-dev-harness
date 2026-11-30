@@ -5,7 +5,7 @@
 
 ## 0. At a glance
 
-- Stack: {{framework_name}} · {{db_name}} · {{hosting_name}} · {{pm}}
+- Stack: {{framework_name}} · {{db_name}} · {{hosting_name}} · {{pm}}{{#ui}} · {{ui_name}}{{/ui}}
 - Mode: {{mode_name}} (§4)
 - One feature = one branch = one PR.
 - Backend work is explained first and decided together, then implemented (§6).
@@ -67,6 +67,9 @@ How to review: {{#gstack}}gstack skills (plans `/plan-ceo-review`, screens `/pla
 - Design screens with `/lofo-dev-harness:wireflow`. The flow file that turns requirements into screens, arrows and scenarios (`{{flows_dir}}/<flow>.flow.json`) is the source of truth for screen design.
 - Each screen carries review marks: rationale, UX conditions, open decisions, UX issues (S1–S4) and change requests. Screens the requirements do not ask for are marked "AI inferred".
 - `flow.py check` catches broken links, unreachable screens, dead ends and missing recovery paths. On the HTML board, highlight paths, collect change requests per screen and hand them to the AI.
+{{#ui}}
+- Build screens from {{ui_name}} components. Once a flow is approved, pick the template and components for each screen, and note anything the design system lacks in `{{design_doc}}`.
+{{/ui}}
 - Design tool: {{design_mirror}}
 - Passes when checks have no S1/S2, no S1/S2 UX issue is open, every decision is decided or deferred by agreement, and the user has reviewed the board.
 
@@ -105,6 +108,10 @@ update main
 ### Hosting and deployment: {{hosting_name}}
 
 {{hosting_section}}
+
+### Design system: {{ui_name}}
+
+{{design_section}}
 
 ## 6. Backend collaboration
 

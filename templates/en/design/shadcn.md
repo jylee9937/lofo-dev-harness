@@ -1,0 +1,10 @@
+- This project uses shadcn/ui (MIT). Component code is copied into the project (the `ui` path in `components.json`), so edit and review it like our own code.
+- Preset: {{ui_preset}}. Check the current setup with `{{shadcn_cli}} info --json` and `{{shadcn_cli}} preset resolve --json`.
+- Where to look:
+  - Use components already added first.
+  - Otherwise read `{{shadcn_cli}} docs <component>`, then add it with `add <component>`.
+  - Read a registry item with `view` before adding it. Code from an outside registry (`@name`) is an outside dependency.
+- Change colors, radius and fonts only through the CSS variables in global CSS (`:root`, `.dark`). Use token utilities such as `bg-primary`, never arbitrary values such as `bg-[#...]`.
+- `style`, `baseColor` and `cssVariables` in `components.json` cannot change after init. To change them, remove the components and add them again. For the theme alone, use `{{shadcn_cli}} apply <preset> --only theme`.
+- `add --overwrite` replaces local edits. Look at `--diff` first.
+- Agent tools: Claude Code can use the MCP server (`.mcp.json`) or the official skill. Do not edit the global Codex config (`~/.codex/config.toml`). Codex uses the CLI commands above.

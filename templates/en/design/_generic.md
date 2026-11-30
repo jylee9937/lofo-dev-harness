@@ -1,0 +1,4 @@
+- There is no preset for this design system yet. Only the principles below apply. Write how to install it, how to find components and where tokens live in `{{design_doc}}`.
+- The official docs for the installed version are the source of truth.
+- Build screens from this library's components and theme tokens. Never write raw color, spacing or type values.
+- Keep wrapped or modified library components in one place, and write down why in `{{design_doc}}`.

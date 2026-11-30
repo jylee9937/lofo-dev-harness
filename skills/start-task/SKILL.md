@@ -75,6 +75,7 @@ Then decide:
   - a bug fix or small change → stage 5. With Codex enabled, start with a read-only Codex diagnosis.
 - **Backend-sensitive work**: the task touches the database, auth, server boundaries or migrations, or the likely files match `codexRouting.backend`. Plan to explain concepts and options before implementing (§6 of the doc), and say so.
 - **Security gate**: say up front when the task touches auth, permissions, money, secrets, personal data, uploads, webhooks or permission migrations. It will need GO from `/lofo-dev-harness:security-gate` before merge, so plan time for that review.
+- **UI work**: if the task builds or changes screens, read the design system doc (`designSystem.doc`, default `design/system.md`) and plan to look up existing components before writing new ones. If `designSystem` is missing or `none`, suggest `/lofo-dev-harness:design-system` first; do not block a small fix on it.
 - **Codex**: if `models.codex.enabled`, say that implementation, review and diagnosis go to Codex through `/lofo-dev-harness:codex-delegate`, with the configured model and effort.
 
 ## 6. Report
