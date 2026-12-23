@@ -145,7 +145,7 @@ Build only the candidate the user picked.
 6. **Security gate.** If the change touches authentication, authorization, money or personal data, it needs GO from `/lofo-dev-harness:security-gate` before merge. Without the harness config, recommend an independent review instead.
 7. **Record.** Write the rule, what enforces it and the related incidents where the project already keeps such records: its bug records, and a rules table in its instruction files if it has one. Do not invent a new document format. Remove rules whose mistake can no longer happen.
 8. **Clean up.** Confirm that every file touched for the tests in section 3 is restored, that any worktree this run created is gone (`git worktree list`), and that `git status --short` shows only the user's earlier changes plus the new guard.
-9. **Commit and PR, when the user asks.** Stage only the files of this candidate (never the user's earlier changes) and make **one** commit: the guard, its test cases and the record updates. Its message names the mistake prevented and the issue (`(#<number>)`). The PR body starts with `Closes #<number>` and lists the three test commands with their results.
+9. **Commit and PR, when the user asks.** Stage only the files of this candidate (never the user's earlier changes) and make **one** commit: the guard, its test cases and the record updates. Its message names the mistake prevented and the issue (`(#<number>)`). The PR body starts with `Closes #<number>` and follows the `chore` format in `${CLAUDE_PLUGIN_ROOT}/templates/<language>/pr.md` (the `fix` format when the pick also fixes a live bug), with the three test commands and their results under the verification heading. Leave out the template's comment and its `# chore` line.
 
 ## Report
 

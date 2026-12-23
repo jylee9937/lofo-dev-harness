@@ -132,6 +132,10 @@ C. 웹사이트          (따로 발전한 자율 운영형: "AI가 만들고 �
    - 강제는 Claude 훅으로만(사용자 선택): 이슈 연결 없는 `gh pr create`를 막는다. 하네스에서 처음으로 실제로 막는 훅이다. GitHub 쪽 필수 검사는 두지 않아서, Codex나 사람이 만든 PR은 막지 못한다.
    - 훅은 실제로 실행되는 명령만 본다. heredoc 본문과 인자 속 글자는 세지 않는다(첫 적용에서 이슈 댓글에 명령 이름이 들어가 막힌 오탐을 고친 것).
    - 이 흐름을 켜면 이슈 만들기·진행 댓글은 따로 묻지 않고, 커밋·푸시·PR·병합은 여전히 요청할 때만 한다.
+14. **종류별 PR 본문 틀** (2026-12-24): pstack 저장소의 PR 형식(왜 → 바뀐 것 → 확인)을 참고해 `feat`·`fix`·`chore` 틀을 정한다. `fix`만 문제 → 고친 방법 → 확인으로 시작한다.
+   - 항목 제목까지 프로젝트 언어로 쓴다(사용자 결정: 한국어 프로젝트의 PR은 한국어).
+   - 범위·트레이드오프·영향 범위는 쓸 내용이 있을 때만 남긴다. 빈 항목을 채우려고 글을 늘리지 않는다.
+   - 따로 부르는 스킬은 잊기 쉬워 만들지 않는다. `AGENTS.md`, 개발 하네스 §3, PR 직전 알림(`collab-guard.py`)에 넣는다. 글의 질은 훅이 판단할 수 없으므로 막지 않는다.
 
 ## 7. 저장소 구조안
 
@@ -159,7 +163,7 @@ lofo-dev-harness/
 ├─ hooks/
 │  ├─ hooks.json               ✅
 │  ├─ codex-routing-reminder.py ✅ 감시할 경로 패턴을 프로젝트 설정에서 읽음. 작은 수정은 건너뛰고 파일마다 세션에 한 번
-│  ├─ collab-guard.py          ✅ 커밋·푸시·PR·배포 직전에 "요청한 때만" 알림
+│  ├─ collab-guard.py          ✅ 커밋·푸시·PR·배포 직전에 "요청한 때만" 알림, PR 직전에는 본문 틀도 알림
 │  └─ issue-link-guard.py      ✅ 이슈 먼저 작업하기: 이슈 연결 없는 `gh pr create`를 막음 (하네스에서 유일하게 막는 훅)
 ├─ agents/                     # QA 판단 에이전트 (시각, 흐름, 반박 검증)
 ├─ scripts/
@@ -176,7 +180,8 @@ lofo-dev-harness/
 │  ├─ design/{astryx,shadcn,none,_generic}.md
 │  ├─ design-system.md         프로젝트 디자인 시스템 문서 틀
 │  ├─ feedback-plan.md         현장 피드백 반영 계획 틀 (D번호, 기본값, 바꿀 자료, 작업 순서)
-│  └─ issue.md                 이슈 본문 틀 (목표, 정한 것, 단계 체크리스트)
+│  ├─ issue.md                 이슈 본문 틀 (목표, 정한 것, 단계 체크리스트)
+│  └─ pr.md                    종류별 PR 본문 틀 (feat, fix, chore)
 ├─ templates/wireflow/board.html ✅ 검토 보드 템플릿 (외부 의존성 없음, 라이트·다크, 휴대폰 폭)
 ├─ templates/security/review-prompt.md ✅ 독립 보안 검토 지시문 틀 (읽기 전용, 판정 줄)
 ├─ templates/figma/font-swap/  ✅ Figma 글꼴 바꾸기 개발용 플러그인 (자동 작업용 대체 글꼴 ↔ 디자인 글꼴)

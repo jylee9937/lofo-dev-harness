@@ -5,6 +5,8 @@ The harness rule: commit, push, PRs, merges and deploys happen only when the use
 (collaborative mode, and autonomous mode until it ships). That rule sits in AGENTS.md, read
 long before the command runs; this hook repeats it next to the command, at the moment it runs.
 
+Before `gh pr create` it also names the PR body format for each type (templates/<lang>/pr.md).
+
 Non-blocking on purpose: when the user did ask, the command goes ahead without an extra prompt.
 Always exits 0 and stays silent without .harness/config.json.
 """
@@ -36,6 +38,8 @@ ACTIONS = [
         r"|" + CMD_START + r"gcloud\b[^\n|;&]*\sdeploy\b"
     )),
 ]
+PR_CREATE = re.compile(CMD_START + r"gh\s+pr\s+create\b")
+TEMPLATES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "templates")
 
 MESSAGES = {
     "ko": {
@@ -43,12 +47,16 @@ MESSAGES = {
         "sep": ", ",
         "line": "🛑 lofo-dev-harness 협업 규칙: {actions}은(는) 사용자가 요청하거나 확인한 때만 합니다. "
                 "사용자가 이번에 직접 요청했는지 확인하고, 요청이 없었다면 실행하지 말고 먼저 물어보세요.",
+        "pr_body": " 📝 PR 본문은 항목 제목까지 한국어로, 종류별 틀로 씁니다. feat·chore: 왜 → 바뀐 것 → 확인, "
+                   "fix: 문제 → 고친 방법 → 확인. 확인에는 실제로 돌린 것만 적습니다. 틀: {path}",
     },
     "en": {
         "names": {"commit": "commit", "push": "push", "pr": "creating or merging a PR", "deploy": "deploys and hosted database changes"},
         "sep": ", ",
         "line": "🛑 lofo-dev-harness collaboration rule: {actions} only when the user asks or confirms. "
                 "Check that the user asked for this; if not, do not run it and ask first.",
+        "pr_body": " 📝 Write the PR body in the format for its type. feat and chore: Why → What changed → Verification; "
+                   "fix: Problem → Change → Verification. Verification lists only what was really run. Format: {path}",
     },
 }
 
@@ -77,11 +85,15 @@ def main():
     found = [name for name, pattern in ACTIONS if pattern.search(text)]
     if not found:
         return
-    msg = MESSAGES.get(cfg.get("language"), MESSAGES["en"])
+    lang = "ko" if cfg.get("language") == "ko" else "en"
+    msg = MESSAGES[lang]
     actions = msg["sep"].join(msg["names"][name] for name in found)
+    context = msg["line"].format(actions=actions)
+    if PR_CREATE.search(text):
+        context += msg["pr_body"].format(path=os.path.join(TEMPLATES, lang, "pr.md"))
     print(
         json.dumps(
-            {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": msg["line"].format(actions=actions)}},
+            {"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": context}},
             ensure_ascii=False,
         )
     )

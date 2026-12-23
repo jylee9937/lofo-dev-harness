@@ -51,6 +51,7 @@ Claude enters through `CLAUDE.md → @AGENTS.md`, and Codex reads this same file
 {{#issue_first}}
 - New work starts as a repository issue, and the branch name carries its number (`feat/<number>-<summary>`). When a stage is done, check it on the issue and comment. PR bodies say `Closes #<number>` (or `Refs #<number>` for an intermediate PR). A hook blocks PRs without an issue reference.
 {{/issue_first}}
+- Write PR bodies in the format for their type: `feat` and `chore` use Why → What changed → Verification, `fix` uses Problem → Change → Verification. Optional sections and details are in the dev-harness doc §3.
 - When a decision is needed, ask one question at a time with the recommended option first.
 - Write explanations, questions and reports to the user in plain English from start to finish. Keep only file paths, commands and code names as they are. After a long task or a context summary, check the language again before writing the report.
 - If the user does not follow an explanation, do not repeat it; explain again with simpler words and an example.
