@@ -259,6 +259,18 @@
         }
       }
     },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How work is tracked.",
+      "properties": {
+        "issueFirst": {
+          "type": "boolean",
+          "default": false,
+          "description": "Issue-first workflow: every task starts as a repository issue (one issue per feature, with a stage checklist and progress comments), the branch name carries the issue number, and the PR body says `Closes #n` (or `Refs #n` for an intermediate PR). A hook blocks `gh pr create` without an issue reference. Needs a GitHub repository and the `gh` CLI."
+        }
+      }
+    },
     "security": {
       "type": "object",
       "additionalProperties": false,

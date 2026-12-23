@@ -98,13 +98,24 @@ How to review: {{#gstack}}gstack skills (plans `/plan-ceo-review`, screens `/pla
 ## 3. One feature = one PR
 
 ```
-update main
-  → work branch (feat/… · fix/… · refactor/… · chore/… · docs/…)
+{{#issue_first}}create (or pick) the issue
+  → {{/issue_first}}update main
+  → work branch (feat/… · fix/… · refactor/… · chore/… · docs/…{{#issue_first}}, named with the issue number{{/issue_first}})
   → data consistency check → development
   → gates + e2e + code review
-  → commit → PR → self-review
-  → merge to main → update records (§8)
+  → commit → PR{{#issue_first}} (Closes #n){{/issue_first}} → self-review
+  → merge to main{{#issue_first}} (closes the issue){{/issue_first}} → update records (§8)
 ```
+{{#issue_first}}
+
+### Working from issues
+
+- **One feature = one issue.** New work starts as a repository issue, and its branch is named after it: `<type>/<number>-<summary>`. In Claude Code, `/lofo-dev-harness:start-task` picks or creates the issue. Write issues in English.
+- **Issue body**: goal, decisions, to-do. The to-do is a checklist of only the stages this work needs (planning, screen design, technical design, development, QA, security gate, release).
+- **Progress**: when a stage is done, check it and add a one-line comment with links to what it produced (requirements, flow board, technical design, PR). Write decisions under "Decided" as they are made; when blocked, comment with the reason and what is needed.
+- **PR**: start the body with `Closes #n` (the PR that finishes the issue) or `Refs #n` (an intermediate PR). Merging closes the issues linked with `Closes`. Without an issue reference, a hook blocks PR creation.
+- In a project with this workflow on, creating issues, progress comments and checklist updates need no extra confirmation. Commits, pushes, PRs and merges still happen only when the user asks.
+{{/issue_first}}
 
 {{mode_section}}
 

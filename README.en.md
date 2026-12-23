@@ -4,7 +4,7 @@ A reusable development harness for building software with **Claude Code as the o
 
 It is distilled from the harnesses of three production side projects. The main goal is to stop copied rules, hooks, skills and scripts from drifting apart across projects.
 
-> **Status: v0.7.** Usable for collaborative-mode projects. It includes design system setup (Astryx or shadcn/ui), wireflow-based screen design and UX review, a security gate, `correct` for mistakes that keep coming back, and rules for deploys and live operations learned from the first service built with it. Next.js, Vite, Supabase, Firebase and Vercel have presets. Other stacks get generic rules. Autonomous mode, the QA module and more presets are next; see [`docs/design.ko.md`](docs/design.ko.md) (Korean). [한국어 README](README.md)
+> **Status: v0.8.** Usable for collaborative-mode projects. It includes design system setup (Astryx or shadcn/ui), wireflow-based screen design and UX review, a security gate, `correct` for mistakes that keep coming back, an issue-first workflow, and rules for deploys and live operations learned from the first service built with it. Next.js, Vite, Supabase, Firebase and Vercel have presets. Other stacks get generic rules. Autonomous mode, the QA module and more presets are next; see [`docs/design.ko.md`](docs/design.ko.md) (Korean). [한국어 README](README.md)
 
 ## Install
 
@@ -32,18 +32,20 @@ Older versions:
 | Command | What it does |
 |---|---|
 | `/lofo-dev-harness:init` | Asks one question at a time: doc language, mode, framework, database, hosting, design system, gate commands, integrations and Codex model. Writes `.harness/config.json`, then generates the harness files. Run it again with `--refresh` after editing the config. |
-| `/lofo-dev-harness:start-task <task>` | Checks for uncommitted work, updates the default branch, proposes and creates a branch, loads the harness, and tells you which process stage the task starts at. |
+| `/lofo-dev-harness:start-task <task>` | Checks for uncommitted work, updates the default branch, proposes and creates a branch (in an issue-first project, after picking or creating the issue, with its number in the branch name), loads the harness, and tells you which process stage the task starts at. |
 | `/lofo-dev-harness:codex-delegate <task>` | Sends implementation, review or diagnosis to Codex with the configured model and effort. Then it collects the real result, checks the diff and runs the gates. |
 | `/lofo-dev-harness:security-gate [--launch]` | For changes to auth, permissions, money, secrets, personal data, uploads, webhooks or permission migrations. Runs automated checks and the checklist, gets an independent read-only review (Codex first) ending in GO or NO-GO, and records it. Nothing merges before GO. |
 | `/lofo-dev-harness:design-system [astryx\|shadcn\|other]` | Recommends a design system for the project, installs it with the library's own CLI, connects it to Claude and Codex through `AGENTS.md`, writes `design/system.md`, and adds the design system rules to the harness docs. |
 | `/lofo-dev-harness:wireflow [flow]` | Turns requirements into a wireflow and checks it for structural problems. It then runs a UX review, renders a review board, and mirrors the screens and review marks into Figma, Pencil or any other design tool. |
 | `/lofo-dev-harness:correct [focus]` | Finds mistakes that keep coming back in the repository and lets you pick one to stop. It checks whether the existing guards really catch each mistake (past, present and variant tests), then builds the guard you pick at the strongest level that works (structure, types, lint, test, docs) and proves it with the same tests, kept as test cases. You start it; Claude never runs it on its own. |
 
-`PreToolUse` hooks remind Claude of the harness rules at the moment they apply. None of them ever blocks, and they stay silent in projects without `.harness/config.json`.
+`PreToolUse` hooks remind Claude of the harness rules at the moment they apply. Only the last one below blocks; the others only remind. They stay silent in projects without `.harness/config.json`.
 - **Codex first**, before editing a source file when Codex is enabled. Small edits (20 lines or fewer) skip it unless the path is backend-sensitive, where the reminder is stronger.
 - **Security gate**, before editing a security-sensitive path, whether or not Codex is enabled.
 - Each of these two shows once per file per session.
 - **Ask first**, before `git commit`, `git push`, `gh pr create|merge` or a deploy (`vercel --prod`, `firebase deploy`, `supabase db push`, `gcloud … deploy`): these happen only when the user asks.
+- **Issue first** (blocks): with the issue-first workflow on (`workflow.issueFirst`), `gh pr create` without `Closes #n` or `Refs #n` in the body is blocked. It covers PRs that Claude creates, not those made by Codex or people.
+- The hooks look only at commands that actually run. A command name that merely appears in a PR body or an issue comment does not count.
 
 ### Security gate (`security-gate`)
 
@@ -113,6 +115,17 @@ Start a project on a real design system in a few minutes, so screens built by Cl
 - **Stage gate**: screen design passes when checks show no S1/S2, every decision is settled, and the user has reviewed the board.
 - **Source of truth by stage**: the flow file leads until visual design starts. After the stage gate the skill asks whether to move the source of truth for how screens look to the design tool (`integrations.designSource: "tool"`). From then on a screen change goes design tool → flow file → code → check against the design. Urgent fixes during a live event may ship code first, with a handoff note to align the design afterwards.
 - **Figma fonts**: Figma automation may not load a font installed only on your computer. Claude then draws with a fallback, and a small development plugin (`templates/figma/font-swap/`) switches the file back in the Figma desktop app.
+
+### Working from issues (`workflow.issueFirst`)
+
+The usual GitHub way of working: every task is an issue. Turn it on in init, or set `"workflow": {"issueFirst": true}`.
+
+1. **One feature = one issue.** New work starts as an issue. `start-task` picks a matching open issue or creates one from the template (`templates/<language>/issue.md`), and the branch name carries its number (`feat/12-…`).
+2. **Progress on the issue**: the body holds a checklist of only the stages the work needs (planning, screen design, technical design, development, QA, security gate, release). Each finished stage is checked and gets a comment with links. The issue list shows how far each task has come.
+3. **The PR closes the issue**: the last PR says `Closes #n`, intermediate ones `Refs #n`. Merging closes the issue.
+4. **Enforced**: a hook blocks creating a PR without an issue reference.
+
+With the workflow on, creating issues and progress comments need no extra confirmation. Commits, pushes, PRs and merges still happen only when the user asks.
 
 ### Repeated mistakes (`correct`)
 

@@ -228,6 +228,10 @@ class CollabGuardTest(unittest.TestCase):
                 ctx = self.call(command)
                 self.assertIsNotNone(ctx)
                 self.assertIn(word, ctx)
+        quiet = ("gh issue comment 1 --body \"next: git push and gh pr merge\"",
+                 "git commit -F - <<'EOF'\nfix: x\n\ngit push happens later\nEOF")
+        self.assertIsNone(self.call(quiet[0]), "a mention inside an argument is not a command")
+        self.assertNotIn("푸시", self.call(quiet[1]), "a heredoc body is not a command")
         both = self.call("git add -A && git commit -m x && git push")
         self.assertIn("커밋", both)
         self.assertIn("푸시", both)
@@ -247,6 +251,98 @@ class CollabGuardTest(unittest.TestCase):
         self.assertIn("only when the user asks", self.call("git push"))
         self.assertIsNone(self.call("", raw="not json"))
         self.assertIsNone(self.call("", raw=json.dumps({"tool_input": {"command": 3}})))
+
+
+
+ISSUE_GUARD = ROOT / "hooks" / "issue-link-guard.py"
+
+
+class IssueLinkGuardTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.project = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def write_config(self, cfg):
+        (self.project / ".harness").mkdir(exist_ok=True)
+        (self.project / ".harness" / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+
+    def call(self, command, *args, raw=None):
+        stdin = raw if raw is not None else json.dumps(
+            {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(self.project)}
+        )
+        env = dict(os.environ, CLAUDE_PROJECT_DIR=str(self.project))
+        proc = subprocess.run([sys.executable, str(ISSUE_GUARD), *args], input=stdin, capture_output=True,
+                              text=True, env=env, timeout=10)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        if not proc.stdout.strip():
+            return None
+        out = json.loads(proc.stdout)["hookSpecificOutput"]
+        self.assertEqual(out["permissionDecision"], "deny")
+        return out["permissionDecisionReason"]
+
+    def issue_first(self, lang="ko"):
+        cfg = copy.deepcopy(EXAMPLE)
+        cfg["language"] = lang
+        cfg["workflow"] = {"issueFirst": True}
+        self.write_config(cfg)
+
+    def test_off_unless_config_or_flag(self):
+        self.assertIsNone(self.call('gh pr create --body "x"'))
+        self.write_config(EXAMPLE)
+        self.assertIsNone(self.call('gh pr create --body "x"'), "issueFirst is off by default")
+        self.assertIn("Closes #", self.call('gh pr create --body "x"', "--required"))
+
+    def test_blocks_without_reference(self):
+        self.issue_first()
+        for command in ('gh pr create --title "x" --body "hello"',
+                        'gh pr create --title "docs (#11)" --body "a title number is not a link"',
+                        "gh pr create --body-file - <<'EOF'\nno link here\nEOF"):
+            with self.subTest(command=command):
+                self.assertIn("이슈 연결이 없어", self.call(command))
+
+    def test_allows_closing_and_partial_references(self):
+        self.issue_first()
+        for body in ("Closes #11", "closes: #11", "Fixes #3", "Resolved #7", "Refs #11", "Part of #2",
+                     "Closes owner/repo#5", "Closes https://github.com/owner/repo/issues/9"):
+            with self.subTest(body=body):
+                self.assertIsNone(self.call(f'gh pr create --title "x" --body "{body}"'))
+        heredoc = "gh pr create --title x --body-file - <<'EOF'\nCloses #11\n\nit's fine\nEOF"
+        self.assertIsNone(self.call(heredoc))
+
+    def test_reads_body_file(self):
+        self.issue_first()
+        (self.project / "body.md").write_text("## Summary\n\nRefs #4\n", encoding="utf-8")
+        (self.project / "empty.md").write_text("## Summary\n", encoding="utf-8")
+        self.assertIsNone(self.call("gh pr create --title x --body-file body.md"))
+        self.assertIsNotNone(self.call("gh pr create --title x -F empty.md"))
+        self.assertIn("missing.md", self.call("gh pr create --title x --body-file missing.md"))
+
+    def test_fill_web_and_help(self):
+        self.issue_first("en")
+        self.assertIn("--fill", self.call("gh pr create --fill"))
+        self.assertIn("--web", self.call("gh pr create --web"))
+        self.assertIsNone(self.call("gh pr create --help"))
+
+    def test_only_runnable_commands_count(self):
+        self.issue_first()
+        create = "gh pr " + "create"
+        mention = "gh issue comment 11 --body-file - <<'EOF'\n- `" + create + "`: blocked without an issue\n" + create + " --body x\nEOF"
+        self.assertIsNone(self.call(mention), "a heredoc body is not a command")
+        self.assertIsNone(self.call('gh issue comment 11 --body "run ' + create + ' later"'))
+        self.assertIsNotNone(self.call('cd repo && ' + create + ' --body "x"'))
+        self.assertIsNotNone(self.call('git push -u origin b; ' + create + ' --body "x"'))
+        self.assertIsNotNone(self.call('GH_DEBUG=1 ' + create + ' --body "x"'))
+
+    def test_other_commands_and_bad_input(self):
+        self.issue_first()
+        for command in ("gh pr view 11", "gh pr merge 13 --merge", "git push", "gh issue create --title x"):
+            with self.subTest(command=command):
+                self.assertIsNone(self.call(command))
+        self.assertIsNone(self.call("", raw="not json"))
+        self.assertIsNone(self.call("", raw=json.dumps({"tool_input": {"command": 1}})))
 
 
 if __name__ == "__main__":
