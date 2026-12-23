@@ -13,17 +13,27 @@ import os
 import re
 import sys
 
+# Only text that runs as a command counts: heredoc bodies are dropped, and the command must sit
+# at the start or right after a shell separator, so a PR body or an issue comment that mentions
+# the command does not trigger the hook.
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1[^\n]*\n.*?^[ \t]*\2[ \t]*$", re.S | re.M)
+CMD_START = r"(?:^|[;&|(\n]|\$\()\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*"
+
+
+def runnable(command):
+    return HEREDOC.sub("<<heredoc", command)
 # git global options such as -C <dir> or -c key=value may come before the subcommand.
-GIT = r"\bgit\b(?:\s+-[Cc]\s+\S+|\s+--?[\w.-]+(?:=\S+)?)*\s+"
+GIT = CMD_START + r"git\b(?:\s+-[Cc]\s+\S+|\s+--?[\w.-]+(?:=\S+)?)*\s+"
+RUNNER = CMD_START + r"(?:(?:npx|bunx|pnpm\s+dlx|pnpm\s+exec|yarn\s+dlx)\s+)?"
 ACTIONS = [
     ("commit", re.compile(GIT + r"commit\b")),
     ("push", re.compile(GIT + r"push\b")),
-    ("pr", re.compile(r"\bgh\s+pr\s+(?:create|merge)\b")),
+    ("pr", re.compile(CMD_START + r"gh\s+pr\s+(?:create|merge)\b")),
     ("deploy", re.compile(
-        r"\bvercel\b[^\n|;&]*\s(?:--prod\b|deploy\b|promote\b)"
-        r"|\bfirebase\b[^\n|;&]*\sdeploy\b"
-        r"|\bsupabase\s+db\s+push\b"
-        r"|\bgcloud\b[^\n|;&]*\sdeploy\b"
+        RUNNER + r"vercel\b[^\n|;&]*\s(?:--prod\b|deploy\b|promote\b)"
+        r"|" + RUNNER + r"firebase(?:-tools)?\b[^\n|;&]*\sdeploy\b"
+        r"|" + RUNNER + r"supabase\s+db\s+push\b"
+        r"|" + CMD_START + r"gcloud\b[^\n|;&]*\sdeploy\b"
     )),
 ]
 
@@ -63,7 +73,8 @@ def main():
     if not isinstance(cfg, dict):
         return
 
-    found = [name for name, pattern in ACTIONS if pattern.search(command)]
+    text = runnable(command)
+    found = [name for name, pattern in ACTIONS if pattern.search(text)]
     if not found:
         return
     msg = MESSAGES.get(cfg.get("language"), MESSAGES["en"])

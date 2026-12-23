@@ -26,9 +26,22 @@ git branch --show-current
   On cancel, stop.
 - Already on a work branch with uncommitted work, and the user did not clearly ask for a *new* task: recommend continuing on the current branch instead of creating a new one.
 
+## 2-1. Issue (issue-first projects)
+
+Do this step when `.harness/config.json` has `"workflow": {"issueFirst": true}`. Skip it otherwise.
+
+- Look for an open issue that already describes the task: `gh issue list --state open --search "<key words>"`. If one fits, ask one question: use #<number> (Recommended) / create a new issue.
+- Otherwise create one. Title: the task in one line. Body: `${CLAUDE_PLUGIN_ROOT}/templates/<language>/issue.md`, with the goal filled in and only the stages this task needs left in the to-do list. Write it in the project language.
+  ```bash
+  gh issue create --title "<title>" --body-file <filled body>
+  ```
+  In an issue-first project this needs no extra confirmation.
+- If `gh` is missing or not signed in, say so and stop: the workflow needs it. Suggest `! gh auth login`.
+- Keep the issue number for the branch name and the report.
+
 ## 3. Branch name
 
-Format `<type>/<slug>`:
+Format `<type>/<slug>`, or `<type>/<issue number>-<slug>` in an issue-first project:
 - `type`: `feat` (feature), `fix` (bug), `refactor`, `chore` (config, tooling), `docs`, `test`.
 - `slug`: English kebab-case, 2–4 key words, at most 40 characters. Translate a description in another language by meaning, not word for word.
 
@@ -84,6 +97,7 @@ Then decide:
 ```
 Ready.
 
+Issue:   <#number and link, in an issue-first project>
 Branch:  <branch>
 Base:    <git log --oneline -1 of the default branch>
 Harness: <e.g. "collaborative · Codex <model> <effort> · gates: lint, typecheck, build" | "not set up: run /lofo-dev-harness:init">
@@ -92,6 +106,8 @@ Notes:   <backend-sensitive? handoff blockers?>
 ```
 
 Write the report in the project's language.
+
+In an issue-first project, also add a short comment on the issue: the branch and the starting stage.
 
 ## Errors
 

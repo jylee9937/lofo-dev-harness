@@ -425,6 +425,38 @@ class Variants(ProjectTestCase):
         self.assertEqual(len(heads["ko"]), len(heads["en"]))
         self.assertEqual(len(heads["ko"]), 4)
 
+    def test_issue_first_workflow(self):
+        cfg = copy.deepcopy(EXAMPLE)
+        docs = render.render_documents(cfg)
+        self.assertNotIn("이슈부터", docs["agents_block"])
+        self.assertNotIn("### 이슈로 일하기", docs["doc_block"])
+        cfg["workflow"] = {"issueFirst": True}
+        self.assertEqual(render.validate(cfg), [])
+        docs = render.render_documents(cfg)
+        self.assertIn("새 작업은 저장소 이슈부터 만들고(한국어로)", docs["agents_block"])
+        self.assertIn("`Closes #<번호>`", docs["agents_block"])
+        doc = docs["doc_block"]
+        self.assertIn("이슈 만들기(또는 고르기)\n  → main 최신화", doc)
+        self.assertIn("### 이슈로 일하기", doc)
+        self.assertIn("**기능 하나 = 이슈 하나.**", doc)
+        cfg["language"] = "en"
+        docs = render.render_documents(cfg)
+        self.assertIn("New work starts as a repository issue", docs["agents_block"])
+        self.assertIn("### Working from issues", docs["doc_block"])
+        for bad, message in (({"issueFirst": "yes"}, "workflow.issueFirst"), ({"tickets": True}, "workflow.tickets: unknown key"),
+                             ("on", "workflow: must be an object")):
+            cfg["workflow"] = bad
+            with self.subTest(bad=bad):
+                self.assertIn(message, "\n".join(render.validate(cfg)))
+
+    def test_issue_templates_match(self):
+        heads = {}
+        for lang in render.LANGS:
+            text = (ROOT / "templates" / lang / "issue.md").read_text(encoding="utf-8")
+            heads[lang] = [line for line in text.splitlines() if line.startswith("## ")]
+            self.assertEqual(text.count("- [ ] "), 7)
+        self.assertEqual(len(heads["ko"]), len(heads["en"]))
+
     def test_autonomous_example_renders_coming_soon(self):
         self.write_config(AUTONOMOUS)
         code, _, err = self.run_render()

@@ -1,5 +1,5 @@
 {
-  "description": "lofo-dev-harness: non-blocking reminders. Before source edits: delegate to Codex first, and security-gate paths need GO. Before commit, push, PR, merge or deploy: only when the user asks. Silent without .harness/config.json.",
+  "description": "lofo-dev-harness hooks. Reminders (never block): before source edits, delegate to Codex first and security-gate paths need GO; before commit, push, PR, merge or deploy, only when the user asks. One blocking check: with workflow.issueFirst, `gh pr create` without an issue reference is blocked. All silent without .harness/config.json.",
   "hooks": {
     "PreToolUse": [
       {
@@ -18,6 +18,11 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/collab-guard.py\"",
+            "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/issue-link-guard.py\"",
             "timeout": 5
           }
         ]

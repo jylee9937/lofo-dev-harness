@@ -45,7 +45,7 @@ TASKS = ("none", "ticktick", "github-issues", "other")
 UI_LIBRARIES = ("astryx", "shadcn", "other", "none")
 TOP_LEVEL_KEYS = {
     "$schema", "version", "language", "mode", "stack", "models", "gates", "e2e",
-    "qa", "codexRouting", "docs", "integrations", "designSystem", "security", "autonomous",
+    "qa", "codexRouting", "docs", "integrations", "designSystem", "workflow", "security", "autonomous",
 }
 SUBSTITUTES = ("hold", "wait", "allow")
 AUDIT_LEVELS = ("low", "moderate", "high", "critical")
@@ -301,6 +301,16 @@ def validate(cfg: object) -> list[str]:
         if "tasks" in integrations:
             enum("integrations.tasks", integrations["tasks"], TASKS)
 
+    workflow = cfg.get("workflow")
+    if workflow is not None:
+        if not isinstance(workflow, dict):
+            errors.append("workflow: must be an object")
+        else:
+            for key in sorted(set(workflow) - {"issueFirst"}):
+                errors.append(f"workflow.{key}: unknown key")
+            if "issueFirst" in workflow and not isinstance(workflow["issueFirst"], bool):
+                errors.append("workflow.issueFirst: must be true or false")
+
     design_system = cfg.get("designSystem")
     if design_system is not None:
         if not isinstance(design_system, dict):
@@ -435,6 +445,7 @@ def build_context(cfg: dict) -> tuple[str, dict, dict]:
         "ui": ui != "none",
         "design_tool": design != "none",
         "tool_source": tool_source,
+        "issue_first": (cfg.get("workflow") or {}).get("issueFirst") is True,
     }
     return lang, ctx, flags
 
