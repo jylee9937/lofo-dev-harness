@@ -111,7 +111,11 @@ How to review: {{#gstack}}gstack skills (plans `/plan-ceo-review`, screens `/pla
 ### Working from issues
 
 - **One feature = one issue.** New work starts as a repository issue, and its branch is named after it: `<type>/<number>-<summary>`. In Claude Code, `/lofo-dev-harness:start-task` picks or creates the issue. Write issues in English.
-- **Issue body**: goal, decisions, to-do. The to-do is a checklist of only the stages this work needs (planning, screen design, technical design, development, QA, security gate, release).
+- **Issue body**: use the format for the type of work. `docs`, `refactor` and `test` use the `chore` format. The to-do is a checklist of only the stages this work needs (planning, screen design, visual design, technical design, development, QA, security gate, release).
+  - `feat`: Goal → Decided → Done when → To do
+  - `fix`: What happened → Steps to reproduce → Expected behavior → To do (Cause and Suggested fix only when known, before To do)
+  - `chore`: Why it is needed → What to change → To do (What stays only when there is something, before To do)
+  - Call an unconfirmed cause a guess. Keep secrets, personal data and the details of an unfixed security hole out of public issues.
 - **Progress**: when a stage is done, check it and add a one-line comment with links to what it produced (requirements, flow board, technical design, PR). Write decisions under "Decided" as they are made; when blocked, comment with the reason and what is needed.
 - **PR**: start the body with `Closes #n` (the PR that finishes the issue) or `Refs #n` (an intermediate PR). Merging closes the issues linked with `Closes`. Without an issue reference, a hook blocks PR creation.
 - In a project with this workflow on, creating issues, progress comments and checklist updates need no extra confirmation. Commits, pushes, PRs and merges still happen only when the user asks.

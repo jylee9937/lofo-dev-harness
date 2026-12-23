@@ -2,7 +2,8 @@
 
 - 새 작업은 이슈부터 만든다. PR 본문 첫 줄에 `Closes #번호`(중간 PR은 `Refs #번호`)를 적는다. 이슈 연결이 없는 PR은 훅이 막는다.
 - 이슈와 PR은 제목 앞의 종류(`feat:` 등)를 빼고 모두 한국어로 쓴다.
-- PR 본문은 종류(feat · fix · chore)에 맞춰 `templates/ko/pr.md`의 틀로 쓴다. 틀의 안내 주석과 종류 제목(`# feat` 등)은 본문에 넣지 않는다.
+- 이슈 본문은 종류(feat · fix · chore)에 맞춰 `templates/ko/issue.md`의 틀로 쓴다.
+- PR 본문은 종류(feat · fix · chore)에 맞춰 `templates/ko/pr.md`의 틀로 쓴다. 두 틀 모두 안내 주석과 종류 제목(`# feat` 등)은 본문에 넣지 않는다.
 - 커밋·푸시·PR·병합은 사용자가 요청할 때만 한다.
 - `templates/ko`와 `templates/en`은 항상 함께 고친다.
 - PR 전에 `python3 -m unittest discover -s tests`와 `claude plugin validate . --strict`를 돌린다.

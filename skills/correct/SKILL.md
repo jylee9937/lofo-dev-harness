@@ -131,7 +131,7 @@ Build only the candidate the user picked.
 
 1. **Issue.** In an issue-first project (`"workflow": {"issueFirst": true}`), create the issue without asking. Elsewhere, offer it once when the repository is on GitHub (Recommended), and go on without one if the user declines. Write it in the project language:
    - title: the mistake to prevent, in one line
-   - body: why the incidents share a cause; the evidence (records, commits, PRs); the three test results for the current guard and the gap; the chosen level and why nothing stronger works; the risk of blocking good code
+   - body: the `chore` format in `${CLAUDE_PLUGIN_ROOT}/templates/<language>/issue.md`. Under "Why it is needed": why the incidents share a cause, the evidence (records, commits, PRs), and the three test results for the current guard with the gap. Under "What to change": the chosen level, why nothing stronger works, and the risk of blocking good code
    - to-do checklist: build the guard; prove it with the three tests; gates; security gate (only when needed); record
 2. **Branch.** If the current branch is the default branch, propose `chore/<issue number>-correct-<slug>` (`chore/correct-<slug>` without an issue) and create it after a yes. Keep the user's uncommitted changes as they are.
 3. **Build.** Claude builds it directly; this skill does not hand the build to Codex. Keep the change to the guard and what the guard needs.

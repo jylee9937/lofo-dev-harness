@@ -31,7 +31,10 @@ git branch --show-current
 Do this step when `.harness/config.json` has `"workflow": {"issueFirst": true}`. Skip it otherwise.
 
 - Look for an open issue that already describes the task: `gh issue list --state open --search "<key words>"`. If one fits, ask one question: use #<number> (Recommended) / create a new issue.
-- Otherwise create one. Title: the task in one line. Body: `${CLAUDE_PLUGIN_ROOT}/templates/<language>/issue.md`, with the goal filled in and only the stages this task needs left in the to-do list. Write it in the project language.
+- Otherwise create one. Title: the task in one line. Body: the format for the task's type from `${CLAUDE_PLUGIN_ROOT}/templates/<language>/issue.md`, in the project language:
+  - `feat` for something new, `fix` for something that behaves wrongly, `chore` for the rest (`docs`, `refactor` and `test` too). The branch in step 3 uses the same judgment. If it is unclear whether the task is a bug or a change of mind about how it should work, ask one question.
+  - Fill it from what the user said and what the code shows. For a `fix`, never make up the steps or the cause: write what is not known yet, and ask one question only when the bug cannot be understood without the answer.
+  - Leave only the stages this task needs in the to-do list. Leave out the template's comment, its type line and the optional sections with nothing to say.
   ```bash
   gh issue create --title "<title>" --body-file <filled body>
   ```
