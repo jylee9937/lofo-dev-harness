@@ -79,6 +79,7 @@ class RenderBasics(ProjectTestCase):
         self.assertIn("흐름 파일로 UX 검토를 다시 한다", doc)
         self.assertIn("처음 쓰는 사람처럼 돌아보게", doc)
         self.assertIn("병합하거나 배포할 때마다 START HERE에 한 줄", doc)
+        self.assertIn("`/lofo-dev-harness:correct`로 다시 나지 않게 막는 장치", doc)
         cfg = copy.deepcopy(EXAMPLE)
         cfg["language"] = "en"
         self.write_config(cfg)

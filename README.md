@@ -37,6 +37,7 @@ Older versions:
 | `/lofo-dev-harness:security-gate [--launch]` | For changes to auth, permissions, money, secrets, personal data, uploads, webhooks or permission migrations. Runs automated checks and the checklist, gets an independent read-only review (Codex first) ending in GO or NO-GO, and records it. Nothing merges before GO. |
 | `/lofo-dev-harness:design-system [astryx\|shadcn\|other]` | Recommends a design system for the project, installs it with the library's own CLI, connects it to Claude and Codex through `AGENTS.md`, writes `design/system.md`, and adds the design system rules to the harness docs. |
 | `/lofo-dev-harness:wireflow [flow]` | Turns requirements into a wireflow and checks it for structural problems. It then runs a UX review, renders a review board, and mirrors the screens and review marks into Figma, Pencil or any other design tool. |
+| `/lofo-dev-harness:correct [focus]` | Finds mistakes that keep coming back in the repository and lets you pick one to stop. It checks whether the existing guards really catch each mistake (past, present and variant tests), then builds the guard you pick at the strongest level that works (structure, types, lint, test, docs) and proves it with the same tests, kept as test cases. You start it; Claude never runs it on its own. |
 
 `PreToolUse` hooks remind Claude of the harness rules at the moment they apply. None of them ever blocks, and they stay silent in projects without `.harness/config.json`.
 - **Codex first**, before editing a source file when Codex is enabled. Small edits (20 lines or fewer) skip it unless the path is backend-sensitive, where the reminder is stronger.
@@ -113,6 +114,17 @@ Start a project on a real design system in a few minutes, so screens built by Cl
 - **Source of truth by stage**: the flow file leads until visual design starts. After the stage gate the skill asks whether to move the source of truth for how screens look to the design tool (`integrations.designSource: "tool"`). From then on a screen change goes design tool → flow file → code → check against the design. Urgent fixes during a live event may ship code first, with a handoff note to align the design afterwards.
 - **Figma fonts**: Figma automation may not load a font installed only on your computer. Claude then draws with a fallback, and a small development plugin (`templates/figma/font-swap/`) switches the file back in the Figma desktop app.
 
+### Repeated mistakes (`correct`)
+
+Turn a mistake that keeps happening into something the repository prevents.
+
+1. **Collect evidence**: bug records (found through the project's instructions, or by searching), reverts, fix commits, review comments and workaround comments. It reports what it read and what it could not.
+2. **Group by cause**, not by symptom or folder. A mistake counts as repeated after two separate incidents.
+3. **Test the guards that exist**: the guard must fail on the code before the fix (past), pass on the current code (present), and fail when the same mistake is put somewhere else (variant). A guard that passes all three means the mistake is already prevented. Tests run the lightest way that works: on the old file alone, then by undoing the fix in place in files you have not changed (restored right after), and in a temporary worktree only as a last resort.
+4. **Choose the strongest prevention that works**: structure, then types, then a lint or CI check whose error names the fix, then a test, and docs only for judgment calls.
+5. **Show at most three candidates and stop**, plus at most one high-harm mistake that happened only once. Nothing in the repository changes before you pick.
+6. **Build the one you pick and prove it** with the same three tests. The past mistake and the variant stay as test cases of the new guard (lint rule cases, `@ts-expect-error` type tests, regression tests), so CI keeps proving it. Then it runs the gates, and the security gate when the change touches auth, permissions, money or personal data. Files it touched are restored; your own changes are left alone.
+
 ### What `init` generates
 
 | File | Content |
@@ -143,6 +155,8 @@ claude --plugin-dir .                       # try the plugin from a local checko
 ## Acknowledgements
 
 The wireflow review idea was inspired by [wireflow-review](https://github.com/JeongK7998/wireflow-review). The model, checker and board here are an independent implementation; no code was copied.
+
+The `correct` skill was inspired by the `/correct` skill in [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT, by Lauren Tan). The text here is written anew, and it adds the present and variant tests and the stop for the user's pick.
 
 ## License
 

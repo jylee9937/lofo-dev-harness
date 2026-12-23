@@ -170,6 +170,7 @@ As one line: `{{gates_chain}}`
 - For a new screen or a changed flow, have a subagent with no context walk through it as a first-time user, to find where people get stuck.
 - When a core flow changes (orders, payments, cancellation, permissions), have a subagent look for missing test cases: double taps, late taps, undo, retry after failure.
 - QA runs its dev server on a dedicated port (`{{qa_port}}`), so it never tests a dev server from another worktree by mistake.
+- When the same kind of bug happens twice, do not stop at the fix: use `/lofo-dev-harness:correct` to build a guard that keeps it from coming back.
 - For anything you could not verify, say why and give the command to run next.
 - End the completion report with how the user can check it themselves (`{{dev_cmd}}` → the URL to open).
 
