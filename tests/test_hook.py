@@ -236,6 +236,21 @@ class CollabGuardTest(unittest.TestCase):
         self.assertIn("커밋", both)
         self.assertIn("푸시", both)
 
+    def test_pr_create_names_the_body_format(self):
+        cfg = copy.deepcopy(EXAMPLE)
+        for lang, words in (("ko", ("왜 → 바뀐 것 → 확인", "문제 → 고친 방법 → 확인")),
+                            ("en", ("Why → What changed → Verification", "Problem → Change → Verification"))):
+            cfg["language"] = lang
+            self.write_config(cfg)
+            ctx = self.call("gh pr create --title x")
+            for word in words:
+                self.assertIn(word, ctx)
+            path = Path(ctx.rsplit(": ", 1)[1])
+            self.assertEqual(path, ROOT / "templates" / lang / "pr.md")
+            self.assertTrue(path.is_file())
+            for other in ("gh pr merge 6 --merge", "git push", "git commit -m x"):
+                self.assertNotIn("pr.md", self.call(other))
+
     def test_quiet_on_local_commands(self):
         self.write_config(EXAMPLE)
         for command in ("git status --short", "git log --oneline -3", "git diff --stat", "git checkout -b feat/x",

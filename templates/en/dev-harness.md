@@ -117,6 +117,21 @@ How to review: {{#gstack}}gstack skills (plans `/plan-ceo-review`, screens `/pla
 - In a project with this workflow on, creating issues, progress comments and checklist updates need no extra confirmation. Commits, pushes, PRs and merges still happen only when the user asks.
 {{/issue_first}}
 
+### Writing the PR body
+
+Write it in English, headings included, in the format for the commit type. `docs`, `refactor` and `test` use the `chore` format.
+
+| Type | Always, in this order | Only when there is something to say (before "Verification") |
+|---|---|---|
+| `feat` | Why → What changed → Verification | Scope, Tradeoffs, Blast radius |
+| `fix` | Problem → Change → Verification | Scope, Blast radius |
+| `chore` | Why → What changed → Verification | Scope, Blast radius |
+
+- **Why**: what is awkward today and what this PR improves, in two or three sentences. **Problem**: when it goes wrong, what goes wrong, and the cause.
+- **What changed / Change**: by file or feature, with the reason when it is not obvious.
+- **Scope**: what was left as is or left out on purpose. **Tradeoffs**: what this choice gives up. **Blast radius**: who is affected and what they need to do.
+- **Verification**: the commands really run and their numbers. Include failures and skips with the reason. A `fix` compares before and after.
+
 {{mode_section}}
 
 ## 5. Stack rules

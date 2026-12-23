@@ -43,7 +43,7 @@ Older versions:
 - **Codex first**, before editing a source file when Codex is enabled. Small edits (20 lines or fewer) skip it unless the path is backend-sensitive, where the reminder is stronger.
 - **Security gate**, before editing a security-sensitive path, whether or not Codex is enabled.
 - Each of these two shows once per file per session.
-- **Ask first**, before `git commit`, `git push`, `gh pr create|merge` or a deploy (`vercel --prod`, `firebase deploy`, `supabase db push`, `gcloud … deploy`): these happen only when the user asks.
+- **Ask first**, before `git commit`, `git push`, `gh pr create|merge` or a deploy (`vercel --prod`, `firebase deploy`, `supabase db push`, `gcloud … deploy`): these happen only when the user asks. Before `gh pr create` it also names the PR body format for each type.
 - **Issue first** (blocks): with the issue-first workflow on (`workflow.issueFirst`), `gh pr create` without `Closes #n` or `Refs #n` in the body is blocked. It covers PRs that Claude creates, not those made by Codex or people.
 - The hooks look only at commands that actually run. A command name that merely appears in a PR body or an issue comment does not count.
 
@@ -126,6 +126,18 @@ The usual GitHub way of working: every task is an issue. Turn it on in init, or 
 4. **Enforced**: a hook blocks creating a PR without an issue reference.
 
 With the workflow on, creating issues and progress comments need no extra confirmation. Commits, pushes, PRs and merges still happen only when the user asks.
+
+### PR body formats
+
+Each commit type has a set PR format (`templates/<language>/pr.md`), so why a change was made and how it was checked are always in the same place. Headings and text are in the project language.
+
+| Type | Always | Only when there is something to say |
+|---|---|---|
+| `feat` | Why · What changed · Verification | Scope · Tradeoffs · Blast radius |
+| `fix` | Problem · Change · Verification | Scope · Blast radius |
+| `chore` (also `docs`, `refactor`, `test`) | Why · What changed · Verification | Scope · Blast radius |
+
+The formats go into `AGENTS.md` and dev-harness §3, and a hook repeats them right before a PR is created. They never block a PR. In a project that already uses the harness, update the plugin and run `/lofo-dev-harness:init --refresh` to update its docs.
 
 ### Repeated mistakes (`correct`)
 

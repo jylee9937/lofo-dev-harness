@@ -457,6 +457,33 @@ class Variants(ProjectTestCase):
             self.assertEqual(text.count("- [ ] "), 7)
         self.assertEqual(len(heads["ko"]), len(heads["en"]))
 
+    def test_pr_templates_match_the_rules(self):
+        always = {
+            "ko": {"feat": ["왜", "바뀐 것", "확인"], "fix": ["문제", "고친 방법", "확인"], "chore": ["왜", "바뀐 것", "확인"]},
+            "en": {"feat": ["Why", "What changed", "Verification"], "fix": ["Problem", "Change", "Verification"],
+                   "chore": ["Why", "What changed", "Verification"]},
+        }
+        shape = {}
+        for lang in render.LANGS:
+            text = (ROOT / "templates" / lang / "pr.md").read_text(encoding="utf-8")
+            kinds, kind = {}, None
+            for line in text.splitlines():
+                if line.startswith("# "):
+                    kind = kinds.setdefault(line[2:], [])
+                elif line.startswith("## "):
+                    kind.append(line[3:])
+            self.assertEqual({k: [h for h in v if not h.endswith(")")] for k, v in kinds.items()}, always[lang])
+            shape[lang] = {k: [h.endswith(")") for h in v] for k, v in kinds.items()}
+            for issue_first in (True, False):
+                cfg = copy.deepcopy(EXAMPLE)
+                cfg["language"] = lang
+                cfg["workflow"] = {"issueFirst": issue_first}
+                docs = render.render_documents(cfg)
+                for heads in always[lang].values():
+                    self.assertIn(" → ".join(heads), docs["agents_block"])
+                    self.assertIn(" → ".join(heads), docs["doc_block"])
+        self.assertEqual(shape["ko"], shape["en"])
+
     def test_autonomous_example_renders_coming_soon(self):
         self.write_config(AUTONOMOUS)
         code, _, err = self.run_render()
