@@ -1,0 +1,163 @@
+# lofo-dev-harness
+
+A reusable development harness for building software with **Claude Code as the orchestrator** and **Codex as the implementation and review worker**.
+
+It is distilled from the harnesses of three production side projects. The main goal is to stop copied rules, hooks, skills and scripts from drifting apart across projects.
+
+> **Status: v0.7.** Usable for collaborative-mode projects. It includes design system setup (Astryx or shadcn/ui), wireflow-based screen design and UX review, a security gate, `correct` for mistakes that keep coming back, and rules for deploys and live operations learned from the first service built with it. Next.js, Vite, Supabase, Firebase and Vercel have presets. Other stacks get generic rules. Autonomous mode, the QA module and more presets are next; see [`docs/design.ko.md`](docs/design.ko.md) (Korean). [한국어 README](README.md)
+
+## Install
+
+In Claude Code 2.1.275 or later:
+
+```
+/plugin install lofo-dev-harness --marketplace jylee9937/lofo-dev-harness
+```
+
+Older versions:
+
+```
+/plugin marketplace add jylee9937/lofo-dev-harness
+/plugin install lofo-dev-harness@lofo-dev-harness
+```
+
+**Requirements:**
+- Claude Code, git and Python 3.8 or later (standard library only)
+- Optional:
+  - the [Codex CLI](https://github.com/openai/codex) or the Codex plugin for Claude Code
+  - the GitHub CLI (`gh`) for PRs
+
+## Use
+
+| Command | What it does |
+|---|---|
+| `/lofo-dev-harness:init` | Asks one question at a time: doc language, mode, framework, database, hosting, design system, gate commands, integrations and Codex model. Writes `.harness/config.json`, then generates the harness files. Run it again with `--refresh` after editing the config. |
+| `/lofo-dev-harness:start-task <task>` | Checks for uncommitted work, updates the default branch, proposes and creates a branch, loads the harness, and tells you which process stage the task starts at. |
+| `/lofo-dev-harness:codex-delegate <task>` | Sends implementation, review or diagnosis to Codex with the configured model and effort. Then it collects the real result, checks the diff and runs the gates. |
+| `/lofo-dev-harness:security-gate [--launch]` | For changes to auth, permissions, money, secrets, personal data, uploads, webhooks or permission migrations. Runs automated checks and the checklist, gets an independent read-only review (Codex first) ending in GO or NO-GO, and records it. Nothing merges before GO. |
+| `/lofo-dev-harness:design-system [astryx\|shadcn\|other]` | Recommends a design system for the project, installs it with the library's own CLI, connects it to Claude and Codex through `AGENTS.md`, writes `design/system.md`, and adds the design system rules to the harness docs. |
+| `/lofo-dev-harness:wireflow [flow]` | Turns requirements into a wireflow and checks it for structural problems. It then runs a UX review, renders a review board, and mirrors the screens and review marks into Figma, Pencil or any other design tool. |
+| `/lofo-dev-harness:correct [focus]` | Finds mistakes that keep coming back in the repository and lets you pick one to stop. It checks whether the existing guards really catch each mistake (past, present and variant tests), then builds the guard you pick at the strongest level that works (structure, types, lint, test, docs) and proves it with the same tests, kept as test cases. You start it; Claude never runs it on its own. |
+
+`PreToolUse` hooks remind Claude of the harness rules at the moment they apply. None of them ever blocks, and they stay silent in projects without `.harness/config.json`.
+- **Codex first**, before editing a source file when Codex is enabled. Small edits (20 lines or fewer) skip it unless the path is backend-sensitive, where the reminder is stronger.
+- **Security gate**, before editing a security-sensitive path, whether or not Codex is enabled.
+- Each of these two shows once per file per session.
+- **Ask first**, before `git commit`, `git push`, `gh pr create|merge` or a deploy (`vercel --prod`, `firebase deploy`, `supabase db push`, `gcloud … deploy`): these happen only when the user asks.
+
+### Security gate (`security-gate`)
+
+- **`python3 scripts/security.py`** (stdlib only) has five commands:
+  - `scope` decides whether a change is in scope. Prose and wireflow files (`.md`, `.txt`, `.flow.json`) count by path only, so a plan that mentions payments does not trigger the gate.
+  - `scan` flags likely problems in changed files, or in everything with `--all`:
+    - secrets and `.env` files in git, including a Supabase `service_role` key (anon keys are ignored)
+    - SQL and Supabase filter injection
+    - server entry points with no visible auth check or input validation
+    - uploads without size or type limits, and login without attempt limits
+    - fast hashes on passwords, unsigned webhooks
+    - tables without RLS, `security definer` without `search_path`, and grants to `anon`
+    Secret values are redacted in every output.
+  - `audit` runs the npm or pnpm dependency audit against a threshold.
+  - `prompt` writes the review brief.
+  - `verdict` reads the reviewer's GO or NO-GO.
+- **Checklist**: [`skills/security-gate/references/checklist.md`](skills/security-gate/references/checklist.md) always starts with five essentials:
+  1. server-side input validation against SQL injection
+  2. login attempt limits against brute force
+  3. password hashing
+  4. upload type and size limits
+  5. dependency audit
+- **When Codex cannot review** (default `security.substitute: allow`), an independent Claude reviewer stands in without being told the author's conclusion. Its GO counts, the PR says Claude reviewed instead of Codex, and Codex re-reviews the same prompt once it is available. With `hold`, that GO is only provisional and merge waits for a Codex GO or the user's explicit approval.
+- **Accepted false positives** are silenced in place with `// security-ok: <rule> <reason>`.
+
+### Design system (`design-system`)
+
+Start a project on a real design system in a few minutes, so screens built by Claude and Codex share one look.
+
+| | [Astryx](https://astryx.atmeta.com/) | [shadcn/ui](https://ui.shadcn.com/) |
+|---|---|---|
+| What it is | Meta's open source React design system (MIT). Ready themes, page templates, and a CLI built for coding agents. Beta (0.x) | Components copied into your project, on Tailwind (MIT). Presets, MCP and an official skill. Stable |
+| Recommended when | A new or starter-only React 19 project | Screens already built with Tailwind, React older than 19, or stability first |
+
+- **Recommendation by situation**: a library already in use is kept, and nothing is migrated unless you ask. Other libraries (MUI, Mantine, Chakra UI and others) are recorded as `other` and get generic rules.
+- **Install with the library's own CLI**, after showing you the plan:
+  - Astryx: core and CLI pinned to an exact version, agent docs in `AGENTS.md`, a theme, then the layer-ordered global CSS and `<Theme>`, a browser support decision (older Safari places menus and tooltips without CSS anchor positioning), then `astryx doctor`
+  - shadcn/ui: `shadcn init` with the template, base and preset passed as flags, then the preset code is recorded
+- **One copy of the agent docs**: Astryx writes its block into `AGENTS.md` only (`--agent-docs-path AGENTS.md`), next to the harness block. `CLAUDE.md` imports it, so Claude and Codex read the same text.
+- **Rules everywhere**:
+  - `AGENTS.md` says to build screens from the design system's components and tokens, and to look a component up before writing a new one.
+  - `docs/dev-harness.md` §5 carries the library's rules.
+  - `design/system.md` records the version, theme, tokens, customizations and missing components.
+- No user-level settings or hosted MCP servers are added unless you ask.
+
+### Screen design and UX review (`wireflow`)
+
+[![Wireflow review board: screens grouped by stage, a highlighted journey with numbered arrows, and the review panel for one screen](docs/images/wireflow-board.png)](docs/images/wireflow-board.png)
+
+- **One source file per user goal**: `design/flows/<id>.flow.json`. It holds:
+  - screens and their variants (empty, loading, error, success)
+  - actions and scenarios
+  - per-screen review marks: planning rationale, UX conditions, open decisions, UX issues (S1–S4) and change requests
+  Screens the requirements do not ask for are marked *AI inferred*. Schema: [`schemas/flow.schema.json`](schemas/flow.schema.json). Example: [`examples/flows/study-group.flow.json`](examples/flows/study-group.flow.json).
+- **`python3 scripts/flow.py check`** catches:
+  - broken links and destinations not designed yet
+  - unreachable screens and dead ends
+  - loops with no way to finish
+  - error screens without recovery, and missing empty or validation-error states
+  - scenarios that do not match the arrows
+- **`python3 scripts/flow.py build`** writes a single self-contained HTML board with no network or dependencies. On the board you can:
+  - highlight a journey with numbered arrows
+  - open a screen's marks
+  - switch between wireframes and exported design images
+  - write change requests per screen and copy them as one block for the AI
+- **Design tools**: the same screens, numbers, arrows and marks are drawn in Figma or Pencil. For any other tool, exported screen images appear on the board.
+- **Stage gate**: screen design passes when checks show no S1/S2, every decision is settled, and the user has reviewed the board.
+- **Source of truth by stage**: the flow file leads until visual design starts. After the stage gate the skill asks whether to move the source of truth for how screens look to the design tool (`integrations.designSource: "tool"`). From then on a screen change goes design tool → flow file → code → check against the design. Urgent fixes during a live event may ship code first, with a handoff note to align the design afterwards.
+- **Figma fonts**: Figma automation may not load a font installed only on your computer. Claude then draws with a fallback, and a small development plugin (`templates/figma/font-swap/`) switches the file back in the Figma desktop app.
+
+### Repeated mistakes (`correct`)
+
+Turn a mistake that keeps happening into something the repository prevents.
+
+1. **Collect evidence**: bug records (found through the project's instructions, or by searching), reverts, fix commits, review comments and workaround comments. It reports what it read and what it could not.
+2. **Group by cause**, not by symptom or folder. A mistake counts as repeated after two separate incidents.
+3. **Test the guards that exist**: the guard must fail on the code before the fix (past), pass on the current code (present), and fail when the same mistake is put somewhere else (variant). A guard that passes all three means the mistake is already prevented. Tests run the lightest way that works: on the old file alone, then by undoing the fix in place in files you have not changed (restored right after), and in a temporary worktree only as a last resort.
+4. **Choose the strongest prevention that works**: structure, then types, then a lint or CI check whose error names the fix, then a test, and docs only for judgment calls.
+5. **Show at most three candidates and stop**, plus at most one high-harm mistake that happened only once. Nothing in the repository changes before you pick.
+6. **Build the one you pick and prove it** with the same three tests. The past mistake and the variant stay as test cases of the new guard (lint rule cases, `@ts-expect-error` type tests, regression tests), so CI keeps proving it. Then it runs the gates, and the security gate when the change touches auth, permissions, money or personal data. Files it touched are restored; your own changes are left alone.
+
+### What `init` generates
+
+| File | Content |
+|---|---|
+| `.harness/config.json` | Single source for model names, gate commands, QA port and routing patterns. Commit it. |
+| `AGENTS.md` | Harness block between `<!-- lofo-dev-harness:start -->` and `<!-- lofo-dev-harness:end -->`. Claude and Codex both read it. |
+| `CLAUDE.md` | `@AGENTS.md` import. |
+| `docs/dev-harness.md` | Roles, process, stack and design system rules, backend collaboration, gates, records, and deploys and operations (deploy order, live data edits, field feedback, wrap-up), as a managed block. |
+| `.gitignore` | `.harness/config.local.json` and `.harness/local/` for machine-specific values. |
+
+Re-rendering only rewrites text between the markers. Your own notes outside them are kept.
+
+## Configuration
+
+- Schema: [`schemas/harness-config.schema.json`](schemas/harness-config.schema.json)
+- Examples: [collaborative, Next.js + Supabase + Vercel](examples/nextjs-supabase-vercel.config.json) and [autonomous](examples/autonomous.config.json)
+
+Machine-specific values such as local paths never go in `config.json`. They belong in `.harness/config.local.json`, which is gitignored.
+
+## Development
+
+```bash
+python3 -m unittest discover -s tests       # renderer, hook, wireflow, security and Figma plugin tests (the plugin test needs node)
+claude plugin validate . --strict           # plugin and marketplace manifests
+claude --plugin-dir .                       # try the plugin from a local checkout
+```
+
+## Acknowledgements
+
+The wireflow review idea was inspired by [wireflow-review](https://github.com/JeongK7998/wireflow-review). The model, checker and board here are an independent implementation; no code was copied.
+
+The `correct` skill was inspired by the `/correct` skill in [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT, by Lauren Tan). The text here is written anew, and it adds the present and variant tests and the stop for the user's pick.
+
+## License
+
+[MIT](LICENSE)

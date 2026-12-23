@@ -99,7 +99,7 @@ C. 웹사이트          (따로 발전한 자율 운영형: "AI가 만들고 �
 1. **운영 방식**: 공통 core 위에 **협업 모드**와 **자율 모드**를 따로 켜는 모듈로 얹습니다. 협업으로 시작해 익숙해지면 자율로 넘어가는 흐름을 그대로 따릅니다.
 2. **스택 범위**: 스택에 묶이지 않는 core + 프리셋. init에서 **DB, 서버·배포 방식을 질문해서 결정**합니다 (예: Supabase / Firebase, Vercel / GCP / AWS 직접 서빙). 첫 프리셋은 Next.js + Supabase + Vercel.
 3. **배포 형태**: Claude Code **플러그인 마켓플레이스** + 프로젝트 파일을 질문하며 만드는 **init 스킬**. 스킬·훅·에이전트는 플러그인 한 곳에서 관리해 업데이트가 모든 프로젝트에 반영됩니다.
-4. **언어**: README·스킬 본문은 영어, `README.ko.md`는 별도. init에서 프로젝트 문서 언어(ko/en)를 고르면 그 언어로 템플릿을 만듭니다.
+4. **언어**: 스킬 본문은 영어. README는 처음에 영어 본문 + `README.ko.md` 별도였다가, 2026-12-23부터 `README.md`가 한국어, `README.en.md`가 영어다. 저장소 이슈도 한국어로 쓴다. init에서 프로젝트 문서 언어(ko/en)를 고르면 그 언어로 템플릿을 만듭니다.
 5. **플러그인 이름**: 저장소·마켓플레이스·플러그인 모두 `lofo-dev-harness`. 스킬은 `/lofo-dev-harness:init`처럼 부릅니다.
 6. **라이선스**: MIT.
 7. **화면 설계·UX 검토** (2026-11-24): 디자인 도구(Pencil, Figma, 기타)로 시안을 그리는 것과 함께, 와이어프레임 위에 UX 검토 표시를 보여 주는 기능을 하네스에 넣는다.
@@ -176,7 +176,7 @@ lofo-dev-harness/
 ├─ examples/                   ✅ 설정 예시, 예시 흐름(flows/study-group.flow.json)
 ├─ tests/                      ✅ 렌더러·훅·흐름 테스트 (unittest)
 ├─ docs/                       # 하네스 자체 설명 (개념, 모드, 프리셋 만드는 법)
-├─ README.md / README.ko.md    ✅
+├─ README.md / README.en.md    ✅ 한국어 / 영어
 └─ LICENSE                     ✅
 ```
 
