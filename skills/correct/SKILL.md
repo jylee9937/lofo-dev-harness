@@ -114,22 +114,38 @@ Also list the groups dropped as already prevented, with their test results, and 
 
 Then ask one question: which candidate to build, with the recommended one first and "none for now" as an option. Stop until the user answers.
 
+After the answer, if candidates are left over and the repository is on GitHub (`gh auth status` works), ask one more question: record the others as issues so they are not lost (Recommended in an issue-first project) / do not record them. Each gets its own issue, written like the one in step 6, so a later run or a person can pick it up.
+
+## One candidate = one issue, one commit, one PR
+
+Everything for one candidate travels together:
+- **one issue** that states the mistake and the plan,
+- **one commit** with the guard, its test cases and the record updates, so the whole fix can be reverted at once,
+- **one PR** that closes the issue.
+
+Never put two candidates in one branch, commit or PR.
+
 ## 6. Build it and prove it
 
 Build only the candidate the user picked.
 
-1. **Branch.** If the current branch is the default branch, propose `chore/correct-<slug>` and create it after a yes. Keep the user's uncommitted changes as they are.
-2. **Build.** Claude builds it directly; this skill does not hand the build to Codex. Keep the change to the guard and what the guard needs.
-3. **Prove, and keep the proof.** Add the past mistake and the variant as cases the guard's own tests check, so the proof runs with the gates and in CI every time:
+1. **Issue.** In an issue-first project (`"workflow": {"issueFirst": true}`), create the issue without asking. Elsewhere, offer it once when the repository is on GitHub (Recommended), and go on without one if the user declines. Write it in the project language:
+   - title: the mistake to prevent, in one line
+   - body: why the incidents share a cause; the evidence (records, commits, PRs); the three test results for the current guard and the gap; the chosen level and why nothing stronger works; the risk of blocking good code
+   - to-do checklist: build the guard; prove it with the three tests; gates; security gate (only when needed); record
+2. **Branch.** If the current branch is the default branch, propose `chore/<issue number>-correct-<slug>` (`chore/correct-<slug>` without an issue) and create it after a yes. Keep the user's uncommitted changes as they are.
+3. **Build.** Claude builds it directly; this skill does not hand the build to Codex. Keep the change to the guard and what the guard needs.
+4. **Prove, and keep the proof.** Add the past mistake and the variant as cases the guard's own tests check, so the proof runs with the gates and in CI every time:
    - a lint or check rule: invalid cases in the rule's tests, with the real past code and the variant, plus a valid case from the current code
    - types: a type test with the old wrong code under `// @ts-expect-error` (it fails as soon as that code compiles again)
-   - a test: a regression test that reproduces the incident. Show it failing with the fix undone (step 3, way 2), then passing.
+   - a test: a regression test that reproduces the incident. Show it failing with the fix undone (section 3, way 2), then passing.
    - structure, with nothing left to run: write the old wrong code again and show that it no longer compiles or can no longer be written.
-   Report each command with its result. If any result is not the expected one, it is not done: fix it, or report what is missing.
-4. **Gates.** Run the project's gates (`gates` in `.harness/config.json`, or the checks its instructions name).
-5. **Security gate.** If the change touches authentication, authorization, money or personal data, it needs GO from `/lofo-dev-harness:security-gate` before merge. Without the harness config, recommend an independent review instead.
-6. **Record.** Write the rule, what enforces it and the related incidents where the project already keeps such records: its bug records, and a rules table in its instruction files if it has one. Do not invent a new document format. Remove rules whose mistake can no longer happen.
-7. **Clean up.** Confirm that every file step 3 touched is restored, that any worktree this run created is gone (`git worktree list`), and that `git status --short` shows only the user's earlier changes plus the new guard.
+   Report each command with its result. If any result is not the expected one, it is not done: fix it, or report what is missing. With an issue, check its items as they are done and add a comment with the three results.
+5. **Gates.** Run the project's gates (`gates` in `.harness/config.json`, or the checks its instructions name).
+6. **Security gate.** If the change touches authentication, authorization, money or personal data, it needs GO from `/lofo-dev-harness:security-gate` before merge. Without the harness config, recommend an independent review instead.
+7. **Record.** Write the rule, what enforces it and the related incidents where the project already keeps such records: its bug records, and a rules table in its instruction files if it has one. Do not invent a new document format. Remove rules whose mistake can no longer happen.
+8. **Clean up.** Confirm that every file touched for the tests in section 3 is restored, that any worktree this run created is gone (`git worktree list`), and that `git status --short` shows only the user's earlier changes plus the new guard.
+9. **Commit and PR, when the user asks.** Stage only the files of this candidate (never the user's earlier changes) and make **one** commit: the guard, its test cases and the record updates. Its message names the mistake prevented and the issue (`(#<number>)`). The PR body starts with `Closes #<number>` and lists the three test commands with their results.
 
 ## Report
 
@@ -138,4 +154,5 @@ Build only the candidate the user picked.
 - for the one built: the level chosen and why nothing stronger worked, and the three test commands with their results
 - gates and security gate results, or why they were not run
 - how each test was run (old file, undone in place, or worktree), and confirmation that everything touched was restored
-- next: commit and PR only when the user asks
+- the issue for the candidate built, and the issues recorded for the others, with links
+- next: one commit and one PR (`Closes #<number>`), only when the user asks
