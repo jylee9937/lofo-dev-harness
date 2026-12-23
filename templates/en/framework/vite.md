@@ -1,0 +1,8 @@
+- Before writing code, check the official docs for the installed version and follow its deprecation notes.
+- For an app deployed as static files with no server (an SPA), the database's access rules are the access control. Hiding a button is not access control.
+- Environment variables that start with `VITE_` are copied into the bundle at build time. Never put a secret in one.
+- Keep admin SDKs and service account keys out of client code.
+- The host must rewrite every app URL to `index.html`, so a reload or a direct link still shows the screen.
+- Link previews (KakaoTalk, Slack and others) do not run JavaScript. If groups of screens need their own title or preview, give each group its own HTML entry (`build.rollupOptions.input`) with `<title>` and `og:` tags, and have the host route those URLs to that HTML.
+- Run QA with `vite --port {{qa_port}} --strictPort`. If the port is taken, it fails instead of moving to another port, so QA never tests the wrong server.
+- Compare the gzip sizes `vite build` prints before and after adding a large dependency, and check that the first screen loads on slow Wi-Fi.

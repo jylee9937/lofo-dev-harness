@@ -15,7 +15,7 @@ Scripts: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/security.py" <scope|scan|audit|
 | `reviewsDir` | `docs/security/reviews` |
 | `decisions` | `docs/security/decisions.md` |
 | `auditLevel` | `high` |
-| `substitute` | `hold` |
+| `substitute` | `allow` |
 
 ## Rules
 
@@ -84,14 +84,18 @@ Use [references/checklist.md](references/checklist.md).
    python3 "${CLAUDE_PLUGIN_ROOT}/scripts/security.py" verdict <folder>/codex.md   # 0 GO · 1 NO-GO · 2 no verdict line
    ```
    With no verdict line, ask the reviewer for one. Never infer a verdict.
-4. **Codex unavailable** (rate limit, error, not installed). Follow `security.substitute`:
-   - **`hold`** (default):
-     - Run a Claude reviewer as a fresh subagent that did not write the change, using `prompt --reviewer claude`. Save its answer as `claude.md`.
-     - Its GO is **provisional**. Report it as "임시 GO" / "provisional GO".
+4. **Codex unavailable** (rate limit, error, not installed). Do not wait and do not ask; follow `security.substitute`:
+   - In every case the substitute reviewer is a fresh Claude subagent that did not write the change. Generate its brief with `prompt --reviewer claude` and give it only that `prompt.md`: never your own conclusion, summary or expected verdict. Save its answer as `claude.md`.
+   - **`allow`** (default):
+     - The Claude reviewer's verdict counts.
+     - Write in the review summary and in the PR body: "Codex could not review (<reason>); an independent Claude reviewer did instead."
+     - Add a line to the handoff: "Codex re-review: `<folder>/prompt.md`". Once Codex is available, run it read-only on the same `prompt.md` and save `codex.md`.
+     - If that re-review says NO-GO with a blocker, fix it right away on a new branch, even if the change is already merged or deployed.
+   - **`hold`**:
+     - The Claude reviewer's GO is **provisional**. Report it as "임시 GO" / "provisional GO".
      - Do not merge or deploy until Codex gives GO, or until the user explicitly approves merging this specific change.
      - If the user approves, write `owner-decision.md` in the folder (date, what was approved and why) and plan a Codex re-review.
    - **`wait`**: stop. Tell the user the change is blocked until Codex is available.
-   - **`allow`**: the Claude reviewer's GO counts. Record it as `claude.md`.
    - If Codex is disabled in the config, the Claude independent reviewer's verdict is final.
 5. **NO-GO**:
    1. Fix the blocker and major findings.

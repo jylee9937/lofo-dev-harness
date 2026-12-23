@@ -60,7 +60,7 @@ class RenderBasics(ProjectTestCase):
         self.assertIn("Figma에 같은 화면, 화살표, 검토 표시를 그린다", doc)
         self.assertIn("### 보안 관문", doc)
         self.assertIn("판정은 Codex가 내린다", doc)
-        self.assertIn("'임시 GO'로 기록한다", doc)
+        self.assertIn("Codex 대신 검토했다는 사실을 검토 기록과 PR 본문에 적고", doc)
         self.assertIn("`docs/security/reviews/<날짜>-<이름>/`", doc)
         self.assertIn("/lofo-dev-harness:security-gate", self.read("AGENTS.md"))
 
@@ -216,7 +216,7 @@ class Variants(ProjectTestCase):
     def test_generic_presets_and_solo_mode_en(self):
         cfg = copy.deepcopy(EXAMPLE)
         cfg.update(language="en")
-        cfg["stack"].update(framework="other", db="firebase", hosting="gcp", packageManager="npm")
+        cfg["stack"].update(framework="other", db="postgres", hosting="gcp", packageManager="npm")
         cfg["models"]["codex"] = {"enabled": False}
         cfg.pop("e2e")
         cfg.pop("codexRouting")
@@ -229,7 +229,7 @@ class Variants(ProjectTestCase):
         self.assertIn("There is no preset for this database or backend yet", doc)
         self.assertIn("There is no preset for this hosting environment yet", doc)
         self.assertIn("This project does not use Codex", doc)
-        self.assertIn("Firebase", doc)
+        self.assertIn("PostgreSQL", doc)
         self.assertIn("Google Cloud", doc)
         self.assertIn("not configured yet", doc)
         self.assertIn("No integrations configured", doc)
@@ -242,7 +242,7 @@ class Variants(ProjectTestCase):
 
     def test_security_substitute_policies(self):
         for policy, text in (("wait", "Codex를 쓸 수 있을 때까지 병합·배포를 미룬다"),
-                             ("allow", "Claude 독립 검토자의 GO로 진행하고")):
+                             ("allow", "Claude 독립 검토자의 GO로 진행한다")):
             cfg = copy.deepcopy(EXAMPLE)
             cfg["security"]["substitute"] = policy
             with self.subTest(policy=policy):
@@ -255,7 +255,13 @@ class Variants(ProjectTestCase):
         self.assertIn("security.sensitive[0]", errors)
         cfg = copy.deepcopy(EXAMPLE)
         cfg.pop("security")
-        self.assertIn("'임시 GO'", render.render_documents(cfg)["doc_block"], "hold is the default")
+        doc = render.render_documents(cfg)["doc_block"]
+        self.assertIn("Claude 독립 검토자의 GO로 진행한다", doc, "allow is the default")
+        self.assertIn("작성자의 결론은 넘기지 않는다", doc)
+        self.assertIn("한도가 풀리면 같은 지시문으로 Codex 재검토", doc)
+        self.assertIn("Codex 대신 검토했다는 사실과 이유를 PR 본문에 적는다", doc)
+        cfg["security"] = {"substitute": "hold"}
+        self.assertIn("'임시 GO'", render.render_documents(cfg)["doc_block"])
 
     def test_design_system_astryx(self):
         cfg = copy.deepcopy(EXAMPLE)
@@ -383,6 +389,41 @@ class Variants(ProjectTestCase):
                     self.assertNotIn("{{", text)
                     self.assertNotIn("\n\n\n", text)
 
+    def test_vite_firebase_presets_and_operations(self):
+        cfg = copy.deepcopy(EXAMPLE)
+        cfg["stack"].update(framework="vite", db="firebase")
+        docs = render.render_documents(cfg)
+        agents, doc = docs["agents_block"], docs["doc_block"]
+        self.assertIn("- 스택: Vite · Firebase · Vercel · pnpm", agents)
+        self.assertIn("### 프레임워크: Vite", doc)
+        self.assertIn("`VITE_`로 시작하는 환경 변수는", doc)
+        self.assertIn("`vite --port 3100 --strictPort`", doc)
+        self.assertIn("### DB·백엔드: Firebase", doc)
+        self.assertIn("`demo-`로 시작하는 프로젝트 ID", doc)
+        self.assertIn("`firebase deploy --only database`", doc)
+        self.assertNotIn("이 DB·백엔드용 프리셋은 아직 없다", doc)
+        # Deploys and operations, for every stack
+        self.assertIn("## 9. 배포와 운영", doc)
+        self.assertIn("**DB 쪽 먼저**", doc)
+        self.assertIn("`docs/plans/<날짜>-feedback.md`", doc)
+        self.assertIn("### 마무리 (행사·서비스 종료)", doc)
+        self.assertIn("## 10. 함께 쓰는 도구", doc)
+        self.assertIn("`pause_project`", doc)
+        cfg["language"] = "en"
+        doc = render.render_documents(cfg)["doc_block"]
+        self.assertIn("## 9. Deploys and operations", doc)
+        self.assertIn("Use a project ID that starts with `demo-`", doc)
+        self.assertIn("Run QA with `vite --port 3100 --strictPort`", doc)
+
+    def test_feedback_plan_templates_match(self):
+        heads = {}
+        for lang in render.LANGS:
+            text = (ROOT / "templates" / lang / "feedback-plan.md").read_text(encoding="utf-8")
+            heads[lang] = [line for line in text.splitlines() if line.startswith("## ")]
+            self.assertIn("D<", text)
+        self.assertEqual(len(heads["ko"]), len(heads["en"]))
+        self.assertEqual(len(heads["ko"]), 4)
+
     def test_autonomous_example_renders_coming_soon(self):
         self.write_config(AUTONOMOUS)
         code, _, err = self.run_render()
@@ -391,7 +432,7 @@ class Variants(ProjectTestCase):
 
     def test_every_combination_renders_cleanly(self):
         combos = itertools.product(
-            render.LANGS, render.MODES, ("nextjs", "other"), render.DBS, render.HOSTINGS, (True, False)
+            render.LANGS, render.MODES, ("nextjs", "vite", "other"), render.DBS, render.HOSTINGS, (True, False)
         )
         for lang, mode, framework, db, hosting, codex in combos:
             cfg = copy.deepcopy(AUTONOMOUS if mode == "autonomous" else EXAMPLE)

@@ -4,7 +4,7 @@ A reusable development harness for building software with **Claude Code as the o
 
 It is distilled from the harnesses of three production side projects. The main goal is to stop copied rules, hooks, skills and scripts from drifting apart across projects.
 
-> **Status: v0.5.** Usable for collaborative-mode projects. It includes design system setup (Astryx or shadcn/ui), wireflow-based screen design and UX review, and a security gate. Next.js, Supabase and Vercel have full presets. Other stacks get generic rules. Autonomous mode, the QA module and more presets are next; see [`docs/design.ko.md`](docs/design.ko.md) (Korean). [한국어 README](README.ko.md)
+> **Status: v0.6.** Usable for collaborative-mode projects. It includes design system setup (Astryx or shadcn/ui), wireflow-based screen design and UX review, a security gate, and rules for deploys and live operations learned from the first service built with it. Next.js, Vite, Supabase, Firebase and Vercel have presets. Other stacks get generic rules. Autonomous mode, the QA module and more presets are next; see [`docs/design.ko.md`](docs/design.ko.md) (Korean). [한국어 README](README.ko.md)
 
 ## Install
 
@@ -65,7 +65,7 @@ Older versions:
   3. password hashing
   4. upload type and size limits
   5. dependency audit
-- **When Codex cannot review** (default `security.substitute: hold`), a Claude reviewer looks first. Its GO is only provisional, and merge waits for a Codex GO or the user's explicit approval of that change.
+- **When Codex cannot review** (default `security.substitute: allow`), an independent Claude reviewer stands in without being told the author's conclusion. Its GO counts, the PR says Claude reviewed instead of Codex, and Codex re-reviews the same prompt once it is available. With `hold`, that GO is only provisional and merge waits for a Codex GO or the user's explicit approval.
 - **Accepted false positives** are silenced in place with `// security-ok: <rule> <reason>`.
 
 ### Design system (`design-system`)
@@ -120,7 +120,7 @@ Start a project on a real design system in a few minutes, so screens built by Cl
 | `.harness/config.json` | Single source for model names, gate commands, QA port and routing patterns. Commit it. |
 | `AGENTS.md` | Harness block between `<!-- lofo-dev-harness:start -->` and `<!-- lofo-dev-harness:end -->`. Claude and Codex both read it. |
 | `CLAUDE.md` | `@AGENTS.md` import. |
-| `docs/dev-harness.md` | Roles, process, stack and design system rules, backend collaboration, gates and records, as a managed block. |
+| `docs/dev-harness.md` | Roles, process, stack and design system rules, backend collaboration, gates, records, and deploys and operations (deploy order, live data edits, field feedback, wrap-up), as a managed block. |
 | `.gitignore` | `.harness/config.local.json` and `.harness/local/` for machine-specific values. |
 
 Re-rendering only rewrites text between the markers. Your own notes outside them are kept.

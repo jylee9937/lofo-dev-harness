@@ -3,3 +3,5 @@
 - 환경 변수는 Vercel 프로젝트 설정에서 관리한다. 값은 출력하거나 커밋하지 않는다. 로컬에서는 `.env.local`(git 제외)을 쓴다.
 - 프로덕션 배포, 도메인, 환경 변수 변경은 사용자 확인을 받는다.
 - 환경 변수는 환경별(Production·Preview·Development)로 나눈다. 미리보기 배포가 실제 데이터를 쓰면 Deployment Protection을 켠다.
+- 병합한 뒤에는 배포 목록에서 병합 커밋의 배포가 끝났는지(Ready) 보고 실제 주소를 연다.
+- 서비스나 행사가 끝나면 프로젝트를 일시 정지할 수 있다(Vercel MCP의 `pause_project`, 되살릴 때 `unpause_project`, 또는 REST API). 정지와 재개는 사용자 확인을 받는다.

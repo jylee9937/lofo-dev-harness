@@ -1,0 +1,11 @@
+- The security rules files in the repository are the source of truth (`database.rules.json`, `firestore.rules`, `storage.rules`). A change made in the console counts only once it is in those files.
+- When the client talks to the database directly, the security rules are the access control. Hiding a button is not access control.
+- Without server code, the rules' checks (Realtime Database `.validate`, Firestore `request.resource.data`) are the server-side input validation: format and length, number ranges, known items only, allowed state transitions only.
+- When several people change the same data, use a transaction that checks the current value first, and tell whoever was late that it already changed.
+- Test the rules in the emulator by role (owner, another user, staff, signed out) with real reads and writes (`firebase emulators:exec`). Once rules tests exist, add them to `gates`.
+- Use a project ID that starts with `demo-` locally and in e2e. Demo projects only work in the emulator, so nothing can reach the live database by mistake.
+- The web config (`apiKey` and so on) is safe to be public. Keep the Admin SDK (`firebase-admin`) and service account keys out of client code.
+- Before moving to the pay-as-you-go plan (Blaze), set a budget alert. The user sets the plan and the budget in the console.
+- Deploying live rules and changing live data need the user's confirmation. Rules-only deploys: `firebase deploy --only database` (Realtime Database), `--only firestore:rules`, `--only storage`. After deploying, check that the rules in the console match the files.
+- Keep personal data such as names and phone numbers out of logs, screenshots and commits; use fake values in tests.
+- To close the service, keep a separate lock rules file that denies all reads and writes, and deploy it. To bring the service back, deploy the original rules file again.

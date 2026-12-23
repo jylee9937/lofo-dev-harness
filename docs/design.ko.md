@@ -107,7 +107,7 @@ C. 웹사이트          (따로 발전한 자율 운영형: "AI가 만들고 �
 8. **보드 수준**: 첫 버전은 **검토 보드**다.
    - 단계별 화면, 번호 붙은 경로 강조, 화면별 검토 표시, 수정 요청 복사가 들어간다.
    - 버튼을 눌러 걸어 보는 클릭 프로토타입(입력값 유지, 실패 후 재시도 재현)은 다음 버전으로 미룬다.
-9. **보안 관문의 대체 검토** (2026-11-24): 기본값은 `hold`다. Codex가 검토할 수 없으면 Claude 독립 검토자가 먼저 보지만 그 GO는 '임시'다. Codex GO나 그 변경에 대한 사용자의 직접 허락(기록) 전에는 병합·배포하지 않는다. 설정으로 `wait`(대체 없음)나 `allow`(Claude GO 인정)로 바꿀 수 있다.
+9. **보안 관문의 대체 검토** (2026-11-24, 2026-11-30 바꿈): 처음 기본값은 `hold`(Claude GO는 임시, Codex GO나 사용자 허락 전 병합 금지)였다. 첫 적용 프로젝트에서 사용자 허락 기록을 다섯 번 쓰고 나서, 2026-11-30부터 기본값은 `allow`다. Codex가 한도에 걸리면 기다리거나 묻지 않고, 작성자의 결론을 넘기지 않은 Claude 독립 검토자의 GO로 진행한다. 대신했다는 사실을 검토 기록과 PR 본문에 적고, 한도가 풀리면 같은 지시문으로 Codex가 다시 본다. `hold`와 `wait`(대체 없음)는 설정으로 고를 수 있다.
    - 근거: C 프로젝트 하네스에서 Claude 대체 GO를 Codex가 NO-GO로 뒤집은 일이 세 번 있었다.
    - 체크리스트 맨 앞에는 출시 전 필수 다섯 가지(입력 검증, 로그인 시도 제한, 비밀번호 해시, 업로드 제한, 의존성 취약점)를 둔다.
 10. **디자인 시스템** (2026-11-25): [Astryx](https://astryx.atmeta.com/)(Meta 오픈소스, MIT, 베타)로 빠르게 시작할 수 있게 하고, shadcn/ui도 추천 대상에 둔다. 추천은 **상황별**로 한다.
@@ -116,6 +116,10 @@ C. 웹사이트          (따로 발전한 자율 운영형: "AI가 만들고 �
    - 새 React 19 프로젝트(시작 파일만 있는 경우 포함)에는 Astryx를 권한다.
    - 설치는 각 라이브러리의 CLI가 하고, 하네스는 고르는 기준과 연결 방식만 정한다. Astryx 에이전트 안내는 `AGENTS.md`에만 둬서 Claude와 Codex가 같은 한 벌을 읽게 한다.
    - 사용자 전역 설정과 외부 운영 MCP는 요청할 때만 쓴다.
+11. **첫 적용 회고 반영** (2026-11-30): 하네스로 처음 만든 서비스(프로젝트 D)에서 사용자가 따로 정한 방식을 기본값으로 옮긴다. 세 PR로 나눈다(규칙·버그 / 디자인 / 배포·운영).
+   - 화면 정본은 **단계별**로 둔다. 시안을 그리기 전까지는 흐름 파일, 그 뒤로는 디자인 도구(`integrations.designSource`)다.
+   - Codex 한도에 걸린 보안 관문은 사용자 공통 규칙을 따른다(9번을 바꿈).
+   - 배포 순서(DB 쪽 먼저), 실제 자료 직접 수정, 출시 직전, 현장 피드백, 마무리를 개발 하네스 §9에 둔다.
 
 ## 7. 저장소 구조안
 
@@ -152,11 +156,12 @@ lofo-dev-harness/
 ├─ templates/{ko,en}/          ✅ 두 언어가 같은 파일 구성
 │  ├─ AGENTS.block.md, dev-harness.md
 │  ├─ modes/{collab,autonomous}.md
-│  ├─ framework/{nextjs,_generic}.md
-│  ├─ db/{supabase,none,_generic}.md
+│  ├─ framework/{nextjs,vite,_generic}.md
+│  ├─ db/{supabase,firebase,none,_generic}.md
 │  ├─ hosting/{vercel,_generic}.md
 │  ├─ design/{astryx,shadcn,none,_generic}.md
-│  └─ design-system.md         프로젝트 디자인 시스템 문서 틀
+│  ├─ design-system.md         프로젝트 디자인 시스템 문서 틀
+│  └─ feedback-plan.md         현장 피드백 반영 계획 틀 (D번호, 기본값, 바꿀 자료, 작업 순서)
 ├─ templates/wireflow/board.html ✅ 검토 보드 템플릿 (외부 의존성 없음, 라이트·다크, 휴대폰 폭)
 ├─ templates/security/review-prompt.md ✅ 독립 보안 검토 지시문 틀 (읽기 전용, 판정 줄)
 ├─ templates/figma/font-swap/  ✅ Figma 글꼴 바꾸기 개발용 플러그인 (자동 작업용 대체 글꼴 ↔ 디자인 글꼴)
@@ -214,10 +219,10 @@ init이 프로젝트에 설정 파일 하나를 만들고, 훅·스크립트·�
 3. **훅과 스킬**: 라우팅 훅, init, start-task, codex-delegate ✅ (v0.2) / security-gate ✅ (v0.4) / tech-design, handoff는 다음
 3-1. **화면 설계·UX 검토** ✅ (v0.3): wireflow 스킬, flow.py, 검토 보드, 디자인 도구 표시 규칙. 클릭 프로토타입은 다음
 3-2. **디자인 시스템** ✅ (v0.5): design-system 스킬, Astryx·shadcn/ui 규칙, init 질문, design/system.md 틀
-3-3. **첫 적용 회고 반영** (v0.5.1~): 하네스로 처음 만든 서비스(프로젝트 D, 행사용 주문 앱)에서 사용자가 따로 정한 방식을 기본값으로 옮김. A 규칙·버그 ✅ (보고 언어, 마지막 코드 기준 시험 결과, 병합마다 핸드오프, 검증 서브에이전트, Codex 입력 닫기, 훅 소음 줄이기, 커밋 전 확인 훅, 문서 낱말 오판) / B 디자인 ✅ (v0.5.2: 단계별 화면 정본 `integrations.designSource`, Figma 글꼴 규칙과 글꼴 바꾸기 플러그인, Astryx 버전 고정·지원 브라우저) / C 배포·운영·Firebase·Vite 프리셋은 다음
+3-3. **첫 적용 회고 반영** (v0.5.1~): 하네스로 처음 만든 서비스(프로젝트 D, 행사용 주문 앱)에서 사용자가 따로 정한 방식을 기본값으로 옮김. A 규칙·버그 ✅ (보고 언어, 마지막 코드 기준 시험 결과, 병합마다 핸드오프, 검증 서브에이전트, Codex 입력 닫기, 훅 소음 줄이기, 커밋 전 확인 훅, 문서 낱말 오판) / B 디자인 ✅ (v0.5.2: 단계별 화면 정본 `integrations.designSource`, Figma 글꼴 규칙과 글꼴 바꾸기 플러그인, Astryx 버전 고정·지원 브라우저) / C 배포·운영 ✅ (v0.6: Codex 한도 대체 기본값 `allow`, 개발 하네스 §9 배포와 운영, 현장 피드백 계획 틀, Vite·Firebase 프리셋)
 4. **QA 모듈**
 5. **자율 모드**: night-shift, Codex 러너 스크립트, worktree 슬롯과 DB 잠금
-6. **추가 프리셋**: Firebase, GCP, AWS
+6. **추가 프리셋**: Vite ✅, Firebase ✅ (v0.6) / GCP, AWS는 다음
 7. **검증**: 빈 프로젝트에 설치해 보고, 기존 프로젝트 하나에 적용한 결과를 원래 하네스와 비교
 8. **공개 전 점검**: 아래 규칙으로 grep 검사
 
