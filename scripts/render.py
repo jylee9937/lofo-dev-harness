@@ -67,6 +67,7 @@ SHADCN_CLI = {
 
 PROPER_NAMES = {
     "nextjs": "Next.js",
+    "vite": "Vite",
     "supabase": "Supabase",
     "firebase": "Firebase",
     "postgres": "PostgreSQL",
@@ -98,7 +99,7 @@ LABELS = {
         "substitute": {
             "hold": "Claude 독립 검토자가 임시로 보고 '임시 GO'로 기록한다. Codex GO를 받거나 사용자가 그 변경을 직접 허락하기 전에는 병합·배포하지 않는다.",
             "wait": "대체 검토 없이 Codex를 쓸 수 있을 때까지 병합·배포를 미룬다.",
-            "allow": "Claude 독립 검토자의 GO로 진행하고 기록을 남긴다.",
+            "allow": "변경을 쓰지 않은 Claude 독립 검토자의 GO로 진행한다. 검토자에게는 지시문만 주고 작성자의 결론은 넘기지 않는다. Codex 대신 검토했다는 사실을 검토 기록과 PR 본문에 적고, 한도가 풀리면 같은 지시문으로 Codex 재검토를 받는다. 그때 NO-GO가 나오면 바로 고친다.",
         },
         "design_mirror": {
             "figma": "Figma에 같은 화면, 화살표, 검토 표시를 그린다. 파일에 처음 쓰기 전에 사용자 확인을 받는다.",
@@ -153,7 +154,7 @@ LABELS = {
         "substitute": {
             "hold": "a Claude independent reviewer looks first and the result is recorded as a provisional GO. Nothing is merged or deployed until Codex gives GO or the user explicitly approves that change.",
             "wait": "there is no substitute review. Merge and deploy wait until Codex can review.",
-            "allow": "a Claude independent reviewer's GO counts, and it is recorded.",
+            "allow": "a Claude independent reviewer who did not write the change gives the verdict, and its GO counts. The reviewer gets only the prompt, never the author's conclusion. Write in the review record and the PR body that Claude reviewed instead of Codex, and have Codex review the same prompt once the limit resets. If that review says NO-GO, fix it right away.",
         },
         "design_mirror": {
             "figma": "Draw the same screens, arrows and review marks in Figma. Confirm with the user before the first write to a file.",
@@ -413,7 +414,7 @@ def build_context(cfg: dict) -> tuple[str, dict, dict]:
         "design_name": design_name,
         "flows_dir": docs.get("flows", "design/flows"),
         "reviews_dir": (cfg.get("security") or {}).get("reviewsDir", "docs/security/reviews"),
-        "substitute_rule": labels["substitute"][(cfg.get("security") or {}).get("substitute", "hold")],
+        "substitute_rule": labels["substitute"][(cfg.get("security") or {}).get("substitute", "allow")],
         "audit_level": (cfg.get("security") or {}).get("auditLevel", "high"),
         "ui_name": ui_name,
         "ui_theme": f"`{design_system['theme']}`" if design_system.get("theme") else labels["ui_unset"],

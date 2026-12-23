@@ -3,3 +3,5 @@
 - Manage environment variables in the Vercel project settings. Never print or commit their values. Locally, use `.env.local` (gitignored).
 - Production deploys and changes to domains or environment variables need the user's confirmation.
 - Scope environment variables per environment (Production, Preview, Development). Turn on Deployment Protection when previews use real data.
+- After a merge, check in the deployment list that the merge commit's deployment is Ready, then open the real address.
+- When a service or an event ends, the project can be paused (`pause_project` in the Vercel MCP, `unpause_project` to bring it back, or the REST API). Pausing and resuming need the user's confirmation.

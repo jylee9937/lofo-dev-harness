@@ -29,6 +29,7 @@ Look at the project first. Detected values become the recommended option of each
 | Signal | Suggests |
 |---|---|
 | `next` in `package.json` dependencies | framework `nextjs` |
+| `vite` in `package.json` dependencies, and no `next` | framework `vite` |
 | `pnpm-lock.yaml` / `package-lock.json` / `yarn.lock` / `bun.lock` or `bun.lockb` | packageManager |
 | `supabase/` directory or an `@supabase/*` dependency | db `supabase` |
 | `firebase.json`, `.firebaserc` or a `firebase` / `firebase-admin` dependency | db `firebase` |
@@ -62,8 +63,8 @@ Ask in this order:
    - collaborative: commits and PRs only on request (Recommended)
    - autonomous: unattended work in a time window
    Autonomous is not available in this version. Say so in its option description. If the user picks it anyway, ask for a timezone and use these defaults: window 00:00–08:00, wrap-up 07:50, decisions 09:00, stop at 95% weekly usage. Tell the user the generated rules follow collaborative mode until the module ships.
-3. **Framework**: the detected one / Next.js / other.
-4. **Database and backend**: Supabase / Firebase / PostgreSQL (self-managed or another host) / none. Only Supabase has a full preset in this version. The others get generic rules; say so.
+3. **Framework**: the detected one / Next.js / Vite / other. Next.js and Vite have presets; others get generic rules.
+4. **Database and backend**: Supabase / Firebase / PostgreSQL (self-managed or another host) / none. Supabase and Firebase have presets in this version. The others get generic rules; say so.
 5. **Server and deployment**: Vercel / Google Cloud / AWS / other. Only Vercel has a full preset; say so.
 6. **Design system**: Astryx / shadcn/ui / keep the current library or another one / not now.
    - Recommend by situation, using the table in §2 of `${CLAUDE_PLUGIN_ROOT}/skills/design-system/SKILL.md`. In short:
@@ -85,7 +86,7 @@ These are not asked. Mention them in the summary so the user can change them:
   - `reviewsDir` = `docs/security/reviews`
   - `decisions` = `docs/security/decisions.md`
   - `auditLevel` = `high`
-  - `substitute` = `hold`: when Codex cannot review, a Claude GO is provisional and merge waits for Codex or the user's explicit approval. Say this in one line, since it changes what happens on a Codex rate limit.
+  - `substitute` = `allow`: when Codex cannot review, an independent Claude reviewer's GO counts; the PR says so and Codex re-reviews once it is available. Say this in one line, and mention `hold` (merge waits for Codex or the user's approval) for projects that want the stricter rule.
 - `codexRouting`: copy it from `${CLAUDE_PLUGIN_ROOT}/examples/nextjs-supabase-vercel.config.json` for Next.js. Otherwise leave it out, and the hook uses its built-in defaults.
 
 ## 4. Write the config

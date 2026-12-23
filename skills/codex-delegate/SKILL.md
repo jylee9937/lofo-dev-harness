@@ -81,6 +81,11 @@ codex exec -m "<model>" -c model_reasoning_effort="<effort>" \
 
 Tell the user that Codex was skipped and why.
 
+**A review before merge** (code review or security gate) when Codex hits its limit: do not wait and do not ask.
+- Have a fresh Claude subagent that did not write the change review it instead. Give it the brief, the diff and the rules that apply, never your own conclusion or the verdict you expect.
+- Write in the PR body that Claude reviewed instead of Codex, and why.
+- Security-gate reviews follow `security.substitute` (see `/lofo-dev-harness:security-gate`).
+
 ## 5. Get the real result
 
 - Codex's final message is often an empty "done". Read the full output (the log, `--json` events or the transcript) and pull out the actual findings and changes.

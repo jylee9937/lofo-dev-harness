@@ -38,6 +38,7 @@ When Codex is rate-limited or missing, Claude continues instead of stopping. Ord
 - Hard calls such as architecture, security and access rules: the first model
 - Repetitive or mechanical implementation, UI: the middle model
 - Docs and commit message drafts: the last model
+- When Codex cannot do a pre-merge review, do not wait and do not ask. Give a Claude subagent that did not write the change the diff and the rules, never the author's conclusion, and have it review. Write in the PR body that Claude reviewed instead of Codex, and why. The security gate follows §6.
 {{/codex}}
 {{^codex}}
 This project does not use Codex. Claude implements as well. Model order: {{fallback_chain}}.
@@ -59,7 +60,7 @@ Pre-development artifacts go through **write → review → approve** before the
 | 4 | Data consistency check | Schema and access rules checked against the real database | Migration diff, access rules tested for real |
 | 5 | Development | Code on a work branch | — |
 | 6 | QA | Gate and e2e results, code review | §7 |
-| 7 | Release | PR merge and deploy | §3, §5 |
+| 7 | Release | PR merge and deploy | §3, §5, §9 |
 
 How to review: {{#gstack}}gstack skills (plans `/plan-ceo-review`, screens `/plan-design-review`, tech `/plan-eng-review`).{{/gstack}}{{^gstack}}give Claude subagents analyst, architect and critic roles{{#codex}}, and get a second opinion from Codex{{/codex}}.{{/gstack}}
 
@@ -185,6 +186,50 @@ As one line: `{{gates_chain}}`
 - After every merge or deploy, add one line to START HERE (what, how far, what is left), so the next session can pick up right away.
 - Keep the handoff file at {{handoff_max_kb}} KB or less. Move older entries to an archive when it grows past that.
 
-## 9. Integrations
+## 9. Deploys and operations
+
+### Deploy order
+
+Deploy only when the user asks or confirms. For a change to access rules or the schema, keep this order:
+
+1. Open the PR and check that the preview build succeeds.
+2. **Database first**: apply the access rules or migrations to the live database first, then check that what is live matches the files in the repository. New code must not hit old rules.
+   - So write rules that work with both the old and the new code. Ship widening changes first; narrowing ones (dropping a field, tightening access) go out after the new code is live.
+3. Merge the PR and wait for the deploy to finish.
+4. **Check the live site**: confirm the new code is live at the real address (changed text, new script files) and open the core screens.
+5. Add a line to START HERE in the handoff.
+
+### Editing live data directly
+
+When live data must change and there is no admin screen for it yet:
+- Show the path and the new value first, and get the user's confirmation.
+- Keep the previous value and write down how to restore it. Never put personal data in the repository.
+- If the app notices changes through a value (a version, an updated-at time), bump it too.
+- If the same change is likely again, leave an admin screen as a follow-up task.
+
+### Right before a launch or an event
+
+- Delete test data (test orders, counters, test accounts) and keep the settings. Show the list of what goes and what stays, and get confirmation first.
+- Hold a rehearsal and write the result in the handoff.
+- Right before and during the event, do not upgrade dependencies or change structure.
+
+### Field feedback
+
+- When several pieces of feedback arrive, do not fix them one by one. First collect them in a plan, `docs/plans/<date>-feedback.md`. In Claude Code, `/lofo-dev-harness:start-task` creates it from the template.
+  1. Give each piece of feedback a D number. Numbers continue across the whole project.
+  2. Ask the user what they need to decide, one question at a time with the recommendation first, and write the answer under that number.
+  3. List the defaults you chose without asking separately, under "tell me if any of these is wrong".
+  4. Write the live data to change and the work order.
+- When a decision changes a product rule, update the product rules in the project guide of `AGENTS.md` too.
+- When it is unclear whether something is broken or working as designed, check real numbers first (logs, timestamps in the database).
+
+### Wrap-up (end of an event or a service)
+
+- Keep the data and stop writes: deploy rules that deny every write, and reads too if nobody needs them. The original rules stay in the repository; to bring the service back, deploy that file again.
+- Pause the hosting. Write how to bring it back in the handoff and under "Project-specific rules" in this doc.
+- Put later tasks with their dates in a task app or calendar: when personal data must be deleted, when a domain or plan expires.
+- Collect the ways of working you decided outside the harness, and consider moving them into the harness for the next project.
+
+## 10. Integrations
 
 {{integrations_list}}

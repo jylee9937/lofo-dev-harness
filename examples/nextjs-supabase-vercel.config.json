@@ -38,6 +38,6 @@
     "reviewsDir": "docs/security/reviews",
     "decisions": "docs/security/decisions.md",
     "auditLevel": "high",
-    "substitute": "hold"
+    "substitute": "allow"
   }
 }

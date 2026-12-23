@@ -4,7 +4,7 @@
 
 실제로 운영한 사이드 프로젝트 세 개의 하네스를 합쳤습니다. 프로젝트마다 복사하던 규칙·훅·스킬·스크립트가 서로 갈라지는 문제를 없애는 것이 가장 큰 목표입니다.
 
-> **상태: v0.5.** 협업 모드 프로젝트에서 쓸 수 있습니다. 디자인 시스템(Astryx 또는 shadcn/ui) 세팅, 와이어플로우로 화면을 설계하고 UX를 검토하는 기능, 보안 관문이 들어 있습니다. Next.js·Supabase·Vercel은 전용 프리셋이 있고, 다른 스택은 일반 규칙이 들어갑니다. 자율 모드, QA 모듈, 추가 프리셋이 다음 순서입니다. 설계는 [`docs/design.ko.md`](docs/design.ko.md)에 있습니다. [English README](README.md)
+> **상태: v0.6.** 협업 모드 프로젝트에서 쓸 수 있습니다. 디자인 시스템(Astryx 또는 shadcn/ui) 세팅, 와이어플로우로 화면을 설계하고 UX를 검토하는 기능, 보안 관문, 그리고 하네스로 처음 만든 서비스에서 얻은 배포·운영 규칙이 들어 있습니다. Next.js·Vite·Supabase·Firebase·Vercel은 전용 프리셋이 있고, 다른 스택은 일반 규칙이 들어갑니다. 자율 모드, QA 모듈, 추가 프리셋이 다음 순서입니다. 설계는 [`docs/design.ko.md`](docs/design.ko.md)에 있습니다. [English README](README.md)
 
 ## 설치
 
@@ -65,7 +65,7 @@ Claude Code 2.1.275 이상:
   3. 비밀번호 해시
   4. 업로드 형식·크기 제한
   5. 의존성 취약점 점검
-- **Codex가 검토할 수 없을 때** (기본값 `security.substitute: hold`): Claude 검토자가 먼저 보지만 그 GO는 임시입니다. 병합은 Codex GO나 그 변경에 대한 사용자의 직접 허락을 기다립니다.
+- **Codex가 검토할 수 없을 때** (기본값 `security.substitute: allow`): 작성자의 결론을 모르는 Claude 독립 검토자가 대신 보고, 그 GO로 진행합니다. PR에 Codex 대신 Claude가 검토했다고 적고, 한도가 풀리면 같은 지시문으로 Codex가 다시 봅니다. `hold`로 두면 그 GO는 임시이고, 병합은 Codex GO나 사용자의 직접 허락을 기다립니다.
 - **검토 후 받아들인 오탐**은 그 파일에 `// security-ok: <규칙> <이유>` 주석을 달아 넘깁니다.
 
 ### 디자인 시스템 (`design-system`)
@@ -120,7 +120,7 @@ Claude Code 2.1.275 이상:
 | `.harness/config.json` | 모델명, 통과 검사 명령, QA 포트, 라우팅 패턴을 모은 단일 설정. 커밋합니다. |
 | `AGENTS.md` | `<!-- lofo-dev-harness:start -->`와 `<!-- lofo-dev-harness:end -->` 사이의 하네스 블록. Claude와 Codex가 같이 읽습니다. |
 | `CLAUDE.md` | `@AGENTS.md` 가져오기 |
-| `docs/dev-harness.md` | 역할, 프로세스, 스택·디자인 시스템 규칙, 백엔드 협업, 검사, 기록 규칙 (관리 블록) |
+| `docs/dev-harness.md` | 역할, 프로세스, 스택·디자인 시스템 규칙, 백엔드 협업, 검사, 기록, 배포와 운영(배포 순서, 실제 자료 수정, 현장 피드백, 마무리) 규칙 (관리 블록) |
 | `.gitignore` | 내 컴퓨터에만 해당하는 값을 담는 `.harness/config.local.json`, `.harness/local/` |
 
 다시 렌더링해도 마커 안쪽만 바뀝니다. 마커 바깥에 직접 쓴 내용은 그대로 남습니다.

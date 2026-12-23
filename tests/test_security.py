@@ -247,6 +247,18 @@ class Scan(Repo):
 
 
 class Prompt(Repo):
+    def test_hold_makes_the_claude_note_provisional(self):
+        cfg = json.loads(json.dumps(EXAMPLE_CONFIG))
+        cfg["security"]["substitute"] = "hold"
+        (self.root / ".harness" / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+        self.write({"src/app/login/actions.ts": "export const x = 1\n"})
+        code, out, _ = self.cli("prompt", "--slug", "hold-note", "--reviewer", "claude", "--base", "main")
+        self.assertEqual(code, 0)
+        prompt = (self.root / out.strip() / "prompt.md").read_text(encoding="utf-8")
+        self.assertIn("provisional", prompt)
+        code, out, _ = self.cli("prompt", "--slug", "codex-note", "--base", "main")
+        self.assertNotIn("substitute", (self.root / out.strip() / "prompt.md").read_text(encoding="utf-8"))
+
     def test_prompt_folder(self):
         self.write(BAD_FILES)
         code, out, _ = self.cli("prompt", "--slug", "login-upload", "--reviewer", "claude", "--base", "main")
@@ -255,7 +267,8 @@ class Prompt(Repo):
         prompt = (folder / "prompt.md").read_text(encoding="utf-8")
         self.assertNotIn("{{", prompt)
         self.assertIn("판정: GO", prompt)
-        self.assertIn("provisional", prompt)
+        self.assertIn("Your verdict counts", prompt, "allow is the example's policy")
+        self.assertNotIn("provisional", prompt)
         self.assertIn("src/app/login/actions.ts", prompt)
         self.assertNotIn(FAKE_AWS, prompt, "secret values must not be copied into review files")
         scan_data = json.loads((folder / "scan.json").read_text(encoding="utf-8"))

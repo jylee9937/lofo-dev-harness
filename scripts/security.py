@@ -340,7 +340,7 @@ def load_config(root: Path) -> dict:
         "audit": security.get("audit"),
         "auditLevel": security.get("auditLevel", "high"),
         "sensitive": security.get("sensitive") or [],
-        "substitute": security.get("substitute", "hold"),
+        "substitute": security.get("substitute", "allow"),
     }
 
 
@@ -625,7 +625,7 @@ def write_prompt(root: Path, cfg: dict, slug: str, base: str | None, reviewer: s
         "decisions": f"see `{cfg['decisions']}`" if decisions.is_file() else "none recorded",
         "language": "Korean" if cfg["language"] == "ko" else "English",
         "verdict": "판정" if cfg["language"] == "ko" else "VERDICT",
-        "reviewer_note": REVIEWER_NOTES[reviewer],
+        "reviewer_note": REVIEWER_NOTES["claude-hold" if reviewer == "claude" and cfg.get("substitute") == "hold" else reviewer],
     }
     text = PROMPT_TEMPLATE.read_text(encoding="utf-8")
     for key, value in values.items():
@@ -635,14 +635,18 @@ def write_prompt(root: Path, cfg: dict, slug: str, base: str | None, reviewer: s
     return folder
 
 
+_LOOK_PAST_THE_UI = (
+    "Earlier substitute reviews missed real blockers by trusting what the UI shows. Look past visible text: URL "
+    "attributes, slugs, URL and JSON columns, query strings, direct database API writes that skip the UI, other "
+    "entry points (server actions, route handlers, RPC functions, storage policies), and race conditions between "
+    "check and use."
+)
+# The Claude note depends on security.substitute: with "hold" its GO is provisional, otherwise it counts.
 REVIEWER_NOTES = {
     "codex": "",
-    "claude": (
-        "You are a substitute for the usual Codex review, so your verdict is provisional. Earlier substitute reviews "
-        "missed real blockers by trusting what the UI shows. Look past visible text: URL attributes, slugs, URL and "
-        "JSON columns, query strings, direct database API writes that skip the UI, other entry points (server actions, "
-        "route handlers, RPC functions, storage policies), and race conditions between check and use."
-    ),
+    "claude": "You stand in for the usual Codex review, which could not run. Your verdict counts, so be thorough. "
+              + _LOOK_PAST_THE_UI,
+    "claude-hold": "You are a substitute for the usual Codex review, so your verdict is provisional. " + _LOOK_PAST_THE_UI,
 }
 
 

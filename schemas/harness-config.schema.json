@@ -290,8 +290,8 @@
         },
         "substitute": {
           "enum": ["hold", "wait", "allow"],
-          "default": "hold",
-          "description": "When Codex cannot review. hold: a Claude reviewer's GO is provisional; merge waits for a Codex GO or the user's explicit approval of that change. wait: no substitute, wait for Codex. allow: a Claude reviewer's GO counts."
+          "default": "allow",
+          "description": "When Codex cannot review (rate limit, error). allow: an independent Claude reviewer's GO counts; the substitution is written in the review record and the PR body, and Codex re-reviews the same prompt once it is available. hold: a Claude reviewer's GO is provisional; merge waits for a Codex GO or the user's explicit approval of that change. wait: no substitute, wait for Codex."
         }
       }
     },
