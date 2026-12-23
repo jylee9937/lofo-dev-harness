@@ -449,13 +449,38 @@ class Variants(ProjectTestCase):
             with self.subTest(bad=bad):
                 self.assertIn(message, "\n".join(render.validate(cfg)))
 
-    def test_issue_templates_match(self):
-        heads = {}
+    def test_issue_templates_match_the_rules(self):
+        always = {
+            "ko": {"feat": ["목표", "정한 것", "끝난 기준", "할 일"],
+                   "fix": ["무슨 일이 있었나", "다시 일으키는 방법", "기대한 동작", "할 일"],
+                   "chore": ["왜 필요한가", "바꿀 것", "할 일"]},
+            "en": {"feat": ["Goal", "Decided", "Done when", "To do"],
+                   "fix": ["What happened", "Steps to reproduce", "Expected behavior", "To do"],
+                   "chore": ["Why it is needed", "What to change", "To do"]},
+        }
+        shape = {}
         for lang in render.LANGS:
             text = (ROOT / "templates" / lang / "issue.md").read_text(encoding="utf-8")
-            heads[lang] = [line for line in text.splitlines() if line.startswith("## ")]
-            self.assertEqual(text.count("- [ ] "), 7)
-        self.assertEqual(len(heads["ko"]), len(heads["en"]))
+            kinds, todos, kind = {}, {}, None
+            for line in text.splitlines():
+                if line.startswith("# "):
+                    kind = line[2:]
+                    kinds[kind], todos[kind] = [], 0
+                elif line.startswith("## "):
+                    kinds[kind].append(line[3:])
+                elif line.startswith("- [ ] "):
+                    todos[kind] += 1
+            self.assertEqual({k: [h for h in v if not h.endswith(")")] for k, v in kinds.items()}, always[lang])
+            shape[lang] = {k: ([h.endswith(")") for h in v], todos[k]) for k, v in kinds.items()}
+            cfg = copy.deepcopy(EXAMPLE)
+            cfg["language"] = lang
+            cfg["workflow"] = {"issueFirst": True}
+            doc = render.render_documents(cfg)["doc_block"]
+            for heads in always[lang].values():
+                self.assertIn(" → ".join(heads), doc)
+            screen, visual = {"ko": ("화면 설계", "디자인"), "en": ("Screen design", "Visual design")}[lang]
+            self.assertLess(text.index(f"- [ ] {screen}:"), text.index(f"- [ ] {visual}:"))
+        self.assertEqual(shape["ko"], shape["en"])
 
     def test_pr_templates_match_the_rules(self):
         always = {

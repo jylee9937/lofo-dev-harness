@@ -120,8 +120,12 @@ Start a project on a real design system in a few minutes, so screens built by Cl
 
 The usual GitHub way of working: every task is an issue. Turn it on in init, or set `"workflow": {"issueFirst": true}`.
 
-1. **One feature = one issue.** New work starts as an issue. `start-task` picks a matching open issue or creates one from the template (`templates/<language>/issue.md`), and the branch name carries its number (`feat/12-…`).
-2. **Progress on the issue**: the body holds a checklist of only the stages the work needs (planning, screen design, technical design, development, QA, security gate, release). Each finished stage is checked and gets a comment with links. The issue list shows how far each task has come.
+1. **One feature = one issue.** New work starts as an issue. `start-task` picks a matching open issue or creates one in the format for the type of work, and the branch name carries its number (`feat/12-…`).
+   - `feat`: Goal · Decided · Done when · To do
+   - `fix`: What happened · Steps to reproduce · Expected behavior · To do (Cause and Suggested fix only when known)
+   - `chore`: Why it is needed · What to change · To do (What stays only when there is something)
+   - The formats are in `templates/<language>/issue.md`. The harness does not create GitHub's web forms (`.github/ISSUE_TEMPLATE/`).
+2. **Progress on the issue**: the body holds a checklist of only the stages the work needs (planning, screen design, visual design, technical design, development, QA, security gate, release). Each finished stage is checked and gets a comment with links. The issue list shows how far each task has come.
 3. **The PR closes the issue**: the last PR says `Closes #n`, intermediate ones `Refs #n`. Merging closes the issue.
 4. **Enforced**: a hook blocks creating a PR without an issue reference.
 
