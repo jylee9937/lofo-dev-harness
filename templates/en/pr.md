@@ -1,5 +1,5 @@
 <!--
-Pick the one format that matches the commit type (feat · fix · chore). docs, refactor and test use the chore format.
+Pick the one format that matches the commit type (feat · design · fix · chore). docs, refactor and test use the chore format.
 - With an issue, start the body with `Closes #n` (this PR finishes it) or `Refs #n` (an intermediate PR).
 - Keep an "(optional)" section only when there is something to say; otherwise delete it with its heading. Drop "(optional)" from the headings you keep.
 - "Verification" lists only what was really run. Keep failures and skips too, with the numbers and the reason.
@@ -31,6 +31,34 @@ Pick the one format that matches the commit type (feat · fix · chore). docs, r
 
 - `<command>`: <result with numbers>
 - <what was tried by hand>: <what was seen>
+
+# design
+
+## Why
+
+<one or two sentences: what was awkward about the screen and what gets better>
+
+## Changed screens
+
+- <screen>: <what looks different, with before and after pictures>
+
+## Design comparison
+
+- Design: <link to the approved design and the date it was approved>
+- Result: <the same, or what differs and why. Whether the main design screens are aligned too>
+
+## Scope (optional)
+
+- <screens or behavior left as is on purpose>
+
+## Blast radius (optional)
+
+<other screens that use the same components, who is affected>
+
+## Verification
+
+- `<command>`: <result and numbers>
+- <viewports checked>: <what was seen>
 
 # fix
 

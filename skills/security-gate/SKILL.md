@@ -83,6 +83,7 @@ Use [references/checklist.md](references/checklist.md).
    ```bash
    python3 "${CLAUDE_PLUGIN_ROOT}/scripts/security.py" verdict <folder>/codex.md   # 0 GO · 1 NO-GO · 2 no verdict line
    ```
+   On GO with the stage gate on (`"workflow": {"stageGate": true}`, `feat` and `design` branches), record it: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/stage.py" security --review <folder>/<codex or claude>.md`. Changing the reviewed code later makes the record stale.
    With no verdict line, ask the reviewer for one. Never infer a verdict.
 4. **Codex unavailable** (rate limit, error, not installed). Do not wait and do not ask; follow `security.substitute`:
    - In every case the substitute reviewer is a fresh Claude subagent that did not write the change. Generate its brief with `prompt --reviewer claude` and give it only that `prompt.md`: never your own conclusion, summary or expected verdict. Save its answer as `claude.md`.

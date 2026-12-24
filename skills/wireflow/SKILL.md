@@ -112,6 +112,8 @@ The screen-design stage passes when all of these hold:
 - every decision is `decided`, or `deferred` by the user
 - the user has reviewed the board (and the design-tool frames, if any) with no open change requests
 
+With the stage gate on (`"workflow": {"stageGate": true}`, `feat` and `design` branches), record it: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/stage.py" pass flow --evidence <flow file>`. Once the user approves the visual design, run `pass design --evidence <design link> --quote "<the user's words>"`; screen code stays blocked until then.
+
 Link the approved flow from the technical design doc. It is the screen spec that development follows.
 
 **Moving the source of truth.** When `integrations.design` names a design tool and `designSource` is still `flow`, ask one question once the flow passes and visual design starts in the tool:
@@ -132,7 +134,7 @@ With `designSource: tool`:
 1. **Design tool first.** Change the screen there. Writing to a cloud file (Figma) is an external write: confirm with the user before the first write in a session, and never overwrite frames you did not create without asking.
 2. **Align the flow JSON.** Keep screen and action IDs. Update blocks, actions and variants to match the frames, re-export changed screen images, and run `flow.py check`. The board and the review marks stay current this way.
 3. **Then the code.** Build from the frames, using the design system components.
-4. **Check the code against the design.** Open the app on the QA port at the `qa.viewports` widths, put each changed screen next to its frame, and list the differences. Fix them, or record a deliberate difference as a decision.
+4. **Check the code against the design.** Open the app on the QA port at the `qa.viewports` widths, put each changed screen next to its frame, and list the differences. Fix them, or record a deliberate difference as a decision. With the stage gate on, record the result with `stage.py compare`; it asks for the main design screen, so carry an approved draft over to it first.
 5. **Exceptions.**
    - A bug fix that does not change how a screen looks skips steps 1 and 2.
    - When it is urgent, such as a request during a live event, the code may ship first with the user's OK. Write "design and flow files to align" in the handoff and align them as soon as the rush is over.

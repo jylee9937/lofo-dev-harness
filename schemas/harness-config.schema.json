@@ -268,6 +268,16 @@
           "type": "boolean",
           "default": false,
           "description": "Issue-first workflow: every task starts as a repository issue (one issue per feature, with a stage checklist and progress comments), the branch name carries the issue number, and the PR body says `Closes #n` (or `Refs #n` for an intermediate PR). A hook blocks `gh pr create` without an issue reference. Needs a GitHub repository and the `gh` CLI."
+        },
+        "stageGate": {
+          "type": "boolean",
+          "default": false,
+          "description": "Stage gate for `feat` and `design` branches: a hook blocks screen edits before the design is approved, PRs without a comparison of the built screens with the design, and merges or deploys with differences left or a needed security GO missing. `fix` and `chore` work is exempt. Records live in .harness/work/ and are written with scripts/stage.py."
+        },
+        "screenCode": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Regular expressions for paths that count as screen code for the stage gate. Default: component, style and HTML files, without tests, docs and API routes."
         }
       }
     },

@@ -1,5 +1,5 @@
 {
-  "description": "lofo-dev-harness hooks. Reminders (never block): before source edits, delegate to Codex first and security-gate paths need GO; before commit, push, PR, merge or deploy, only when the user asks. One blocking check: with workflow.issueFirst, `gh pr create` without an issue reference is blocked. All silent without .harness/config.json.",
+  "description": "lofo-dev-harness hooks. Reminders (never block): before source edits, delegate to Codex first and security-gate paths need GO; before commit, push, PR, merge or deploy, only when the user asks. Two blocking checks, both opt-in: with workflow.issueFirst, `gh pr create` without an issue reference; with workflow.stageGate, screen edits before the design is approved, and PRs, merges and deploys without a comparison with the design or a needed security GO (feat and design work only). All silent without .harness/config.json.",
   "hooks": {
     "PreToolUse": [
       {
@@ -9,6 +9,11 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/codex-routing-reminder.py\"",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/stage.py\" hook",
+            "timeout": 20
           }
         ]
       },
@@ -24,6 +29,22 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/issue-link-guard.py\"",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/stage.py\" hook",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/stage.py\" hook",
+            "timeout": 20
           }
         ]
       }
