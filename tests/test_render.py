@@ -449,12 +449,34 @@ class Variants(ProjectTestCase):
             with self.subTest(bad=bad):
                 self.assertIn(message, "\n".join(render.validate(cfg)))
 
+    def test_stage_gate(self):
+        for lang, order, gate in (("ko", "### 작업 종류별 순서", "### 단계 관문"),
+                                  ("en", "### Order by type of work", "### Stage gate")):
+            cfg = copy.deepcopy(EXAMPLE)
+            cfg["language"] = lang
+            docs = render.render_documents(cfg)
+            self.assertIn(order, docs["doc_block"], "the order holds with or without the hook")
+            self.assertNotIn(gate, docs["doc_block"])
+            self.assertNotIn(".harness/work/", docs["agents_block"])
+            cfg["workflow"] = {"stageGate": True, "screenCode": [r"^app/.*\\.dart$"]}
+            self.assertEqual(render.validate(cfg), [])
+            docs = render.render_documents(cfg)
+            self.assertIn(gate, docs["doc_block"])
+            self.assertIn(".harness/work/", docs["agents_block"])
+        for bad, message in (({"stageGate": 1}, "workflow.stageGate"), ({"screenCode": "x"}, "workflow.screenCode: must"),
+                             ({"screenCode": ["("]}, "workflow.screenCode[0]")):
+            cfg["workflow"] = bad
+            with self.subTest(bad=bad):
+                self.assertIn(message, "\n".join(render.validate(cfg)))
+
     def test_issue_templates_match_the_rules(self):
         always = {
             "ko": {"feat": ["목표", "정한 것", "끝난 기준", "할 일"],
+                   "design": ["바꾸고 싶은 것", "정한 것", "끝난 기준", "할 일"],
                    "fix": ["무슨 일이 있었나", "다시 일으키는 방법", "기대한 동작", "할 일"],
                    "chore": ["왜 필요한가", "바꿀 것", "할 일"]},
             "en": {"feat": ["Goal", "Decided", "Done when", "To do"],
+                   "design": ["What should look different", "Decided", "Done when", "To do"],
                    "fix": ["What happened", "Steps to reproduce", "Expected behavior", "To do"],
                    "chore": ["Why it is needed", "What to change", "To do"]},
         }
@@ -484,8 +506,9 @@ class Variants(ProjectTestCase):
 
     def test_pr_templates_match_the_rules(self):
         always = {
-            "ko": {"feat": ["왜", "바뀐 것", "확인"], "fix": ["문제", "고친 방법", "확인"], "chore": ["왜", "바뀐 것", "확인"]},
-            "en": {"feat": ["Why", "What changed", "Verification"], "fix": ["Problem", "Change", "Verification"],
+            "ko": {"feat": ["왜", "바뀐 것", "확인"], "design": ["왜", "바뀐 화면", "시안 대조", "확인"], "fix": ["문제", "고친 방법", "확인"], "chore": ["왜", "바뀐 것", "확인"]},
+            "en": {"feat": ["Why", "What changed", "Verification"],
+                   "design": ["Why", "Changed screens", "Design comparison", "Verification"], "fix": ["Problem", "Change", "Verification"],
                    "chore": ["Why", "What changed", "Verification"]},
         }
         shape = {}

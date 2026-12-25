@@ -51,7 +51,11 @@ Claude enters through `CLAUDE.md → @AGENTS.md`, and Codex reads this same file
 {{#issue_first}}
 - New work starts as a repository issue, and the branch name carries its number (`feat/<number>-<summary>`). When a stage is done, check it on the issue and comment. PR bodies say `Closes #<number>` (or `Refs #<number>` for an intermediate PR). A hook blocks PRs without an issue reference.
 {{/issue_first}}
-- Write PR bodies in the format for their type: `feat` and `chore` use Why → What changed → Verification, `fix` uses Problem → Change → Verification. Optional sections and details are in the dev-harness doc §3.
+- A new feature (`feat`) goes planning → screen design → visual design → technical design → development → QA and design comparison → security gate → release. A request that changes how a screen looks, even halfway through, goes design → the user's approval → code. A bug fix (`fix`) that keeps the look is exempt.
+{{#stage_gate}}
+- A hook enforces this order on `feat/…` and `design/…` branches. It blocks screen edits before the design is approved, PRs without a design comparison, and merges or deploys with differences left or a security GO missing. Stage records live in `.harness/work/` and are written only with the commands (dev-harness doc §2). Check that the design is approved before handing screen work to Codex too. Never record an approval or permission the user did not give.
+{{/stage_gate}}
+- Write PR bodies in the format for their type: `feat` and `chore` use Why → What changed → Verification, `design` uses Why → Changed screens → Design comparison → Verification, `fix` uses Problem → Change → Verification. Optional sections and details are in the dev-harness doc §3.
 - When a decision is needed, ask one question at a time with the recommended option first.
 - Write explanations, questions and reports to the user in plain English from start to finish. Keep only file paths, commands and code names as they are. After a long task or a context summary, check the language again before writing the report.
 - If the user does not follow an explanation, do not repeat it; explain again with simpler words and an example.

@@ -9,7 +9,7 @@ On when .harness/config.json has "workflow": {"issueFirst": true}, or when the h
 with --required (a repository can turn it on in its own .claude/settings.json).
 `--lang ko|en` sets the message language when there is no config.
 
-This is the one harness hook that blocks: the user chose to enforce the workflow for Claude.
+This hook blocks (so does the stage gate, scripts/stage.py): the user chose to enforce the workflow for Claude.
 It only sees PRs that Claude creates with `gh`; Codex and people are not covered.
 """
 import json

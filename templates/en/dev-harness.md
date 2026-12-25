@@ -50,7 +50,7 @@ This project does not use Codex. Claude implements as well. Model order: {{fallb
 
 ## 2. Process
 
-Pre-development artifacts go through **write → review → approve** before the next stage. Small bug fixes and changes only go through stages 5–7.
+Pre-development artifacts go through **write → review → approve** before the next stage. Bug fixes and small changes that keep the look only go through stages 5–7.
 
 | # | Stage | Artifact | Review |
 |---|---|---|---|
@@ -63,6 +63,44 @@ Pre-development artifacts go through **write → review → approve** before the
 | 7 | Release | PR merge and deploy | §3, §5, §9 |
 
 How to review: {{#gstack}}gstack skills (plans `/plan-ceo-review`, screens `/plan-design-review`, tech `/plan-eng-review`).{{/gstack}}{{^gstack}}give Claude subagents analyst, architect and critic roles{{#codex}}, and get a second opinion from Codex{{/codex}}.{{/gstack}}
+
+### Order by type of work
+
+| Type | Order |
+|---|---|
+| New feature (`feat`) | planning → screen design → visual design → technical design → development → QA and design comparison → security gate → release |
+| Bug (`fix`) | find the cause → fix → QA → release |
+| Design change (`design`): looks only | update the design → the user's approval → code → design comparison → release |
+| Design change (`design`): structure or navigation | screen design and UX review → design → the user's approval → code → design comparison → release |
+| Fields or stored data change | same as a new feature |
+
+- Leave out a stage the work does not need, with the reason.
+- **A request to change a screen halfway through is a design change too.** Even in the middle of development, change the design first and get it approved again.
+- A design change is finished only when the **main design screens match**, not just the draft that was approved. Carry an approved draft over to the main screens.
+- When a bug fix changes how a screen looks, that part is a design change.
+{{#stage_gate}}
+
+### Stage gate
+
+On `feat/…` and `design/…` branches a hook blocks the following. `fix` and `chore` are exempt.
+
+| When | Blocked if |
+|---|---|
+| Editing screen code | the design is not approved, or a change request opened it again |
+| Creating a PR (drafts excepted) | there is no comparison of the current screen code with the design |
+| Merging or deploying to production | differences from the design are left, or a needed security GO is missing |
+
+The record is `.harness/work/<branch>.json`, committed with the change. Do not edit it by hand; write it with the plugin's `scripts/stage.py` (the block message gives the full path).
+
+- `pass plan|flow --evidence <doc>`, `pass design --evidence <design link> --quote "<the user's words>"`: a stage is approved
+- `na plan|flow --reason <why>`: the work does not need the stage
+- `reopen design|flow --reason <request>`: the user asked to change a screen. Later stages and the comparison open again
+- `compare --evidence <pictures> --design-updated <main design screen>`: the screens match. With differences, `--left <difference>`
+- `security --review <review result file>`: GO from the security gate
+- `skip <stage> --reason <why> --quote "<the user's words>"`: when it is urgent and **the user allowed it**. Write what is left to align in the PR body and the handoff
+
+The hook only sees that a record exists. Record only approvals and permissions the user really gave. Screen code changed by Codex or a shell command is not caught at that moment, only when the PR is created.
+{{/stage_gate}}
 
 ### Screen design and UX review
 
@@ -100,7 +138,7 @@ How to review: {{#gstack}}gstack skills (plans `/plan-ceo-review`, screens `/pla
 ```
 {{#issue_first}}create (or pick) the issue
   → {{/issue_first}}update main
-  → work branch (feat/… · fix/… · refactor/… · chore/… · docs/…{{#issue_first}}, named with the issue number{{/issue_first}})
+  → work branch (feat/… · design/… · fix/… · refactor/… · chore/… · docs/…{{#issue_first}}, named with the issue number{{/issue_first}})
   → data consistency check → development
   → gates + e2e + code review
   → commit → PR{{#issue_first}} (Closes #n){{/issue_first}} → self-review
@@ -113,6 +151,7 @@ How to review: {{#gstack}}gstack skills (plans `/plan-ceo-review`, screens `/pla
 - **One feature = one issue.** New work starts as a repository issue, and its branch is named after it: `<type>/<number>-<summary>`. In Claude Code, `/lofo-dev-harness:start-task` picks or creates the issue. Write issues in English.
 - **Issue body**: use the format for the type of work. `docs`, `refactor` and `test` use the `chore` format. The to-do is a checklist of only the stages this work needs (planning, screen design, visual design, technical design, development, QA, security gate, release).
   - `feat`: Goal → Decided → Done when → To do
+  - `design`: What should look different → Decided → Done when → To do (What stays only when there is something, before To do)
   - `fix`: What happened → Steps to reproduce → Expected behavior → To do (Cause and Suggested fix only when known, before To do)
   - `chore`: Why it is needed → What to change → To do (What stays only when there is something, before To do)
   - Call an unconfirmed cause a guess. Keep secrets, personal data and the details of an unfixed security hole out of public issues.
@@ -128,11 +167,13 @@ Write it in English, headings included, in the format for the commit type. `docs
 | Type | Always, in this order | Only when there is something to say (before "Verification") |
 |---|---|---|
 | `feat` | Why → What changed → Verification | Scope, Tradeoffs, Blast radius |
+| `design` | Why → Changed screens → Design comparison → Verification | Scope, Blast radius |
 | `fix` | Problem → Change → Verification | Scope, Blast radius |
 | `chore` | Why → What changed → Verification | Scope, Blast radius |
 
 - **Why**: what is awkward today and what this PR improves, in two or three sentences. **Problem**: when it goes wrong, what goes wrong, and the cause.
 - **What changed / Change**: by file or feature, with the reason when it is not obvious.
+- **Changed screens**: before and after pictures. **Design comparison**: whether they match the approved design, and whether the main design screens are aligned too.
 - **Scope**: what was left as is or left out on purpose. **Tradeoffs**: what this choice gives up. **Blast radius**: who is affected and what they need to do.
 - **Verification**: the commands really run and their numbers. Include failures and skips with the reason. A `fix` compares before and after.
 

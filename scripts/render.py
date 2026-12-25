@@ -306,10 +306,20 @@ def validate(cfg: object) -> list[str]:
         if not isinstance(workflow, dict):
             errors.append("workflow: must be an object")
         else:
-            for key in sorted(set(workflow) - {"issueFirst"}):
+            for key in sorted(set(workflow) - {"issueFirst", "stageGate", "screenCode"}):
                 errors.append(f"workflow.{key}: unknown key")
-            if "issueFirst" in workflow and not isinstance(workflow["issueFirst"], bool):
-                errors.append("workflow.issueFirst: must be true or false")
+            for key in ("issueFirst", "stageGate"):
+                if key in workflow and not isinstance(workflow[key], bool):
+                    errors.append(f"workflow.{key}: must be true or false")
+            screens = workflow.get("screenCode", [])
+            if not isinstance(screens, list):
+                errors.append("workflow.screenCode: must be a list of regular expressions")
+                screens = []
+            for i, pattern in enumerate(screens):
+                try:
+                    re.compile(pattern)
+                except (re.error, TypeError):
+                    errors.append(f"workflow.screenCode[{i}]: not a valid regular expression")
 
     design_system = cfg.get("designSystem")
     if design_system is not None:
@@ -446,6 +456,7 @@ def build_context(cfg: dict) -> tuple[str, dict, dict]:
         "design_tool": design != "none",
         "tool_source": tool_source,
         "issue_first": (cfg.get("workflow") or {}).get("issueFirst") is True,
+        "stage_gate": (cfg.get("workflow") or {}).get("stageGate") is True,
     }
     return lang, ctx, flags
 

@@ -1,6 +1,6 @@
 ---
 name: init
-description: Set up or refresh lofo-dev-harness in the current project. Asks the user one question at a time (doc language, mode, framework, database, hosting, design system, gate commands, integrations, issue-first workflow, Codex), writes .harness/config.json, then generates the AGENTS.md harness block, CLAUDE.md and the dev-harness doc. Use for "set up the harness", "install the harness in this project", "하네스 설치", "하네스 세팅", "하네스 초기화", or after .harness/config.json was edited by hand.
+description: Set up or refresh lofo-dev-harness in the current project. Asks the user one question at a time (doc language, mode, framework, database, hosting, design system, gate commands, integrations, issue-first workflow, stage gate, Codex), writes .harness/config.json, then generates the AGENTS.md harness block, CLAUDE.md and the dev-harness doc. Use for "set up the harness", "install the harness in this project", "하네스 설치", "하네스 세팅", "하네스 초기화", or after .harness/config.json was edited by hand.
 argument-hint: "[--refresh]"
 ---
 
@@ -76,7 +76,8 @@ Ask in this order:
 7. **Gate commands**: propose a set built from the `package.json` scripts, in the order lint, typecheck, test, build, then `check:*`. The proposed set is the recommended option; adding or removing is "Other". Give each gate a short lowercase name. Then confirm the e2e command if one was found, or record that there is none.
 8. **Integrations** (`multiSelect: true`): notes app (Obsidian or Notion), design tool (Figma or Pencil), gstack review skills, task app (TickTick or GitHub Issues). With a design tool, the flow files stay the screen source of truth until `/lofo-dev-harness:wireflow` asks to move it at the stage gate. If an existing project's guide already says the design tool is the source of truth, ask one question: set `"designSource": "tool"` now (Recommended) / keep the flow files. If a notes app is chosen and the user gives a vault or workspace path, that path is personal. It goes in `.harness/config.local.json` as `"notesPath"`, never in `config.json`.
 9. **Issue-first workflow**: on / off. Recommend on when the project is a GitHub repository and `gh auth status` succeeds; otherwise recommend off and say why. On means: every task starts as a repository issue (one issue per feature, a stage checklist and progress comments), the branch carries the issue number, the PR body says `Closes #n` or `Refs #n`, and a hook blocks `gh pr create` without an issue reference. Write `"workflow": {"issueFirst": true}`.
-10. **Codex**: use Codex (Recommended when `codex` is installed) / do not use Codex. If used, ask for the model next: the value from `~/.codex/config.toml` is the recommended option. Then ask for effort: `xhigh` (Recommended) / `high`. Fallback order defaults to `["opus", "sonnet", "haiku"]`.
+10. **Stage gate**: on / off. Recommend on when the project has screens (a web or app framework, or a design tool in question 8). On means: on `feat` and `design` branches a hook blocks screen edits before the design is approved, PRs without a comparison with the design, and merges or deploys with differences left or a security GO missing; `fix` and `chore` are not affected. Add `"stageGate": true` to `workflow`. If screens are not `.tsx`, `.vue`, `.css` or similar files, also set `workflow.screenCode` to path patterns that match them.
+11. **Codex**: use Codex (Recommended when `codex` is installed) / do not use Codex. If used, ask for the model next: the value from `~/.codex/config.toml` is the recommended option. Then ask for effort: `xhigh` (Recommended) / `high`. Fallback order defaults to `["opus", "sonnet", "haiku"]`.
 
 These are not asked. Mention them in the summary so the user can change them:
 - QA port 3100
@@ -125,7 +126,7 @@ Never delete anything without a yes.
 ## 7. Report
 
 - Files written, with their status.
-- Config summary: stack, design system, mode, issue-first workflow, Codex model and effort, gates, e2e.
+- Config summary: stack, design system, mode, issue-first workflow, stage gate, Codex model and effort, gates, e2e.
 - Defaults you applied, and which parts are generic because no preset exists yet.
 - Next step:
   - If the design system is Astryx or shadcn/ui and it is not installed yet, offer to run `/lofo-dev-harness:design-system` now.

@@ -48,7 +48,7 @@ MESSAGES = {
         "line": "🛑 lofo-dev-harness 협업 규칙: {actions}은(는) 사용자가 요청하거나 확인한 때만 합니다. "
                 "사용자가 이번에 직접 요청했는지 확인하고, 요청이 없었다면 실행하지 말고 먼저 물어보세요.",
         "pr_body": " 📝 PR 본문은 항목 제목까지 한국어로, 종류별 틀로 씁니다. feat·chore: 왜 → 바뀐 것 → 확인, "
-                   "fix: 문제 → 고친 방법 → 확인. 확인에는 실제로 돌린 것만 적습니다. 틀: {path}",
+                   "design: 왜 → 바뀐 화면 → 시안 대조 → 확인, fix: 문제 → 고친 방법 → 확인. 확인에는 실제로 돌린 것만 적습니다. 틀: {path}",
     },
     "en": {
         "names": {"commit": "commit", "push": "push", "pr": "creating or merging a PR", "deploy": "deploys and hosted database changes"},
@@ -56,7 +56,7 @@ MESSAGES = {
         "line": "🛑 lofo-dev-harness collaboration rule: {actions} only when the user asks or confirms. "
                 "Check that the user asked for this; if not, do not run it and ask first.",
         "pr_body": " 📝 Write the PR body in the format for its type. feat and chore: Why → What changed → Verification; "
-                   "fix: Problem → Change → Verification. Verification lists only what was really run. Format: {path}",
+                   "design: Why → Changed screens → Design comparison → Verification; fix: Problem → Change → Verification. Verification lists only what was really run. Format: {path}",
     },
 }
 

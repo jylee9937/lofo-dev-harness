@@ -1,5 +1,5 @@
 <!--
-Pick the one format that matches the type of work (feat · fix · chore). docs, refactor and test use the chore format.
+Pick the one format that matches the type of work (feat · design · fix · chore). docs, refactor and test use the chore format.
 Leave this note and the type line (`# feat` and so on) out of the issue.
 - Keep an "(optional)" section only when there is something to say; otherwise delete it with its heading. Drop "(optional)" from the headings you keep.
 - Under "To do", keep only the stages this work needs.
@@ -28,8 +28,35 @@ Leave this note and the type line (`# feat` and so on) out of the issue.
 - [ ] Visual design: mockups and design review (in the design tool or with the design system)
 - [ ] Technical design
 - [ ] Development
-- [ ] QA: gates and e2e
+- [ ] QA: gates and e2e, comparison with the design
 - [ ] Security gate
+- [ ] Release
+
+# design
+
+## What should look different
+
+<which screen, what is awkward about it, and how it should look. Attach a picture of the screen today if there is one>
+
+## Decided
+
+- <decision and date>
+
+## Done when
+
+- <which screen looks how>
+- The main design screens and the built screens match.
+
+## What stays (optional)
+
+- <screens or behavior this does not touch>
+
+## To do
+
+- [ ] Screen design: only when the structure or navigation changes
+- [ ] Visual design: update the design and get the user's approval
+- [ ] Development
+- [ ] QA: gates and e2e, comparison with the design, main design screens aligned
 - [ ] Release
 
 # fix

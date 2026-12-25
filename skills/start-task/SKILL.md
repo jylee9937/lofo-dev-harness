@@ -32,7 +32,7 @@ Do this step when `.harness/config.json` has `"workflow": {"issueFirst": true}`.
 
 - Look for an open issue that already describes the task: `gh issue list --state open --search "<key words>"`. If one fits, ask one question: use #<number> (Recommended) / create a new issue.
 - Otherwise create one. Title: the task in one line. Body: the format for the task's type from `${CLAUDE_PLUGIN_ROOT}/templates/<language>/issue.md`, in the project language:
-  - `feat` for something new, `fix` for something that behaves wrongly, `chore` for the rest (`docs`, `refactor` and `test` too). The branch in step 3 uses the same judgment. If it is unclear whether the task is a bug or a change of mind about how it should work, ask one question.
+  - `feat` for something new, `design` for a change to how existing screens look, `fix` for something that behaves wrongly, `chore` for the rest (`docs`, `refactor` and `test` too). The branch in step 3 uses the same judgment. If it is unclear whether the task is a bug or a change of mind about how it should work, ask one question.
   - Fill it from what the user said and what the code shows. For a `fix`, never make up the steps or the cause: write what is not known yet, and ask one question only when the bug cannot be understood without the answer.
   - Leave only the stages this task needs in the to-do list. Leave out the template's comment, its type line and the optional sections with nothing to say.
   ```bash
@@ -45,13 +45,14 @@ Do this step when `.harness/config.json` has `"workflow": {"issueFirst": true}`.
 ## 3. Branch name
 
 Format `<type>/<slug>`, or `<type>/<issue number>-<slug>` in an issue-first project:
-- `type`: `feat` (feature), `fix` (bug), `refactor`, `chore` (config, tooling), `docs`, `test`.
+- `type`: `feat` (feature), `design` (changes how existing screens look; if fields or stored data change too, it is a `feat`), `fix` (bug), `refactor`, `chore` (config, tooling), `docs`, `test`.
 - `slug`: English kebab-case, 2–4 key words, at most 40 characters. Translate a description in another language by meaning, not word for word.
 
 | Task description | Branch |
 |---|---|
 | Reset scroll position after submitting the form | `fix/form-submit-scroll-reset` |
 | Add infinite scroll to the article list | `feat/article-infinite-scroll` |
+| Make the sign-up buttons bigger and move the notice up | `design/sign-up-buttons` |
 | 상단 내비게이션 컴포넌트 정리 | `refactor/top-navigation` |
 
 Confirm with one question:
@@ -88,7 +89,9 @@ Then decide:
 - **Starting stage**, using §2 of the dev-harness doc:
   - a new feature without written requirements → stage 1
   - requirements exist but there is no design → stage 2 or 3. A new screen or a changed user flow starts at stage 2 with `/lofo-dev-harness:wireflow`.
-  - a bug fix or small change → stage 5. With Codex enabled, start with a read-only Codex diagnosis.
+  - a change to how existing screens look → visual design first (stage 2 when the structure or navigation changes), then the user's approval, then stage 5
+  - a bug fix or small change that keeps the look → stage 5. With Codex enabled, start with a read-only Codex diagnosis.
+- **Stage gate** (`"workflow": {"stageGate": true}`, `feat` and `design` branches): run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/stage.py" status` and put the open stages in the report. Record stages as they are settled, following "Stage gate" in §2 of the doc. A stage the user already approved before this branch existed can be recorded now with its evidence; ask when you cannot find the user's own words.
 - **Backend-sensitive work**: the task touches the database, auth, server boundaries or migrations, or the likely files match `codexRouting.backend`. Plan to explain concepts and options before implementing (§6 of the doc), and say so.
 - **Security gate**: say up front when the task touches auth, permissions, money, secrets, personal data, uploads, webhooks or permission migrations. It will need GO from `/lofo-dev-harness:security-gate` before merge, so plan time for that review.
 - **Field feedback**: if the task is a batch of feedback (from a trial, a rehearsal or a live event), do not fix items one by one. Create `docs/plans/<YYYY-MM-DD>-feedback.md` from `${CLAUDE_PLUGIN_ROOT}/templates/<language>/feedback-plan.md`, continuing the D numbers from earlier plans in `docs/plans/`. Fill in each item, then ask what needs deciding one question at a time with the recommendation first. Start the work only after the plan is settled (§9 of the dev-harness doc).
