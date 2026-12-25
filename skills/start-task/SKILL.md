@@ -32,7 +32,8 @@ Do this step when `.harness/config.json` has `"workflow": {"issueFirst": true}`.
 
 - Look for an open issue that already describes the task: `gh issue list --state open --search "<key words>"`. If one fits, ask one question: use #<number> (Recommended) / create a new issue.
 - Otherwise create one. Title: the task in one line. Body: the format for the task's type from `${CLAUDE_PLUGIN_ROOT}/templates/<language>/issue.md`, in the project language:
-  - `feat` for something new, `design` for a change to how existing screens look, `fix` for something that behaves wrongly, `chore` for the rest (`docs`, `refactor` and `test` too). The branch in step 3 uses the same judgment. If it is unclear whether the task is a bug or a change of mind about how it should work, ask one question.
+  - `feat` for something new, `design` for a change to how existing screens look, `fix` for something that behaves wrongly, `chore` for the rest (`docs`, `refactor` and `test` too). The branch in step 3 uses the same judgment. For a reported bug, classify it first with the table in "When a bug comes in" (§2 of the dev-harness doc): find where the expected behavior was decided. If it works as decided and the policy or the look should change, it is a `feat` or `design`, not a `fix`. If the decision is written nowhere, ask one question.
+  - When a report holds both a bug and a change, make two issues that name each other and start with the bug.
   - Fill it from what the user said and what the code shows. For a `fix`, never make up the steps or the cause: write what is not known yet, and ask one question only when the bug cannot be understood without the answer.
   - Leave only the stages this task needs in the to-do list. Leave out the template's comment, its type line and the optional sections with nothing to say.
   ```bash
@@ -90,7 +91,8 @@ Then decide:
   - a new feature without written requirements → stage 1
   - requirements exist but there is no design → stage 2 or 3. A new screen or a changed user flow starts at stage 2 with `/lofo-dev-harness:wireflow`.
   - a change to how existing screens look → visual design first (stage 2 when the structure or navigation changes), then the user's approval, then stage 5
-  - a bug fix or small change that keeps the look → stage 5. With Codex enabled, start with a read-only Codex diagnosis.
+  - a bug → the `fix` order in "When a bug comes in" (§2): reproduce and classify, contain it first if damage is happening now, then the cause. With Codex enabled, start the cause with a read-only Codex diagnosis. Classify here too when the project is not issue-first. If the fix later needs a policy or design change, stop and split it off as that section says.
+  - a small change that keeps the look → stage 5
 - **Stage gate** (`"workflow": {"stageGate": true}`, `feat` and `design` branches): run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/stage.py" status` and put the open stages in the report. Record stages as they are settled, following "Stage gate" in §2 of the doc. A stage the user already approved before this branch existed can be recorded now with its evidence; ask when you cannot find the user's own words.
 - **Backend-sensitive work**: the task touches the database, auth, server boundaries or migrations, or the likely files match `codexRouting.backend`. Plan to explain concepts and options before implementing (§6 of the doc), and say so.
 - **Security gate**: say up front when the task touches auth, permissions, money, secrets, personal data, uploads, webhooks or permission migrations. It will need GO from `/lofo-dev-harness:security-gate` before merge, so plan time for that review.

@@ -469,6 +469,20 @@ class Variants(ProjectTestCase):
             with self.subTest(bad=bad):
                 self.assertIn(message, "\n".join(render.validate(cfg)))
 
+    def test_bug_flow(self):
+        for lang, head, kinds, step in (("ko", "### 버그가 들어왔을 때", "버그는 고치기 전에 분류한다", "재현과 분류"),
+                                        ("en", "### When a bug comes in", "Classify a bug before fixing it", "Reproduce and classify")):
+            cfg = copy.deepcopy(EXAMPLE)
+            cfg["language"] = lang
+            docs = render.render_documents(cfg)
+            section = docs["doc_block"].split(head + "\n")[1].split("\n### ")[0]
+            for branch in ("`fix`", "`feat`", "`design`"):
+                self.assertIn(branch, section)
+            self.assertIn(kinds, docs["agents_block"])
+            text = (ROOT / "templates" / lang / "issue.md").read_text(encoding="utf-8")
+            todo = [line for line in text.split("\n# fix\n")[1].split("\n# chore\n")[0].splitlines() if line.startswith("- [ ]")]
+            self.assertIn(step, todo[0], "a bug is classified before anything else")
+
     def test_issue_templates_match_the_rules(self):
         always = {
             "ko": {"feat": ["목표", "정한 것", "끝난 기준", "할 일"],
