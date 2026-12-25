@@ -124,7 +124,7 @@ The usual GitHub way of working: every task is an issue. Turn it on in init, or 
 1. **One feature = one issue.** New work starts as an issue. `start-task` picks a matching open issue or creates one in the format for the type of work, and the branch name carries its number (`feat/12-…`).
    - `feat`: Goal · Decided · Done when · To do
    - `design`: What should look different · Decided · Done when · To do (What stays only when there is something)
-   - `fix`: What happened · Steps to reproduce · Expected behavior · To do (Cause and Suggested fix only when known)
+   - `fix`: What happened · Steps to reproduce · Expected behavior · To do (Cause, Suggested fix and Split off only when there is something)
    - `chore`: Why it is needed · What to change · To do (What stays only when there is something)
    - The formats are in `templates/<language>/issue.md`. The harness does not create GitHub's web forms (`.github/ISSUE_TEMPLATE/`).
 2. **Progress on the issue**: the body holds a checklist of only the stages the work needs (planning, screen design, visual design, technical design, development, QA, security gate, release). Each finished stage is checked and gets a comment with links. The issue list shows how far each task has come.
@@ -132,6 +132,19 @@ The usual GitHub way of working: every task is an issue. Turn it on in init, or 
 4. **Enforced**: a hook blocks creating a PR without an issue reference.
 
 With the workflow on, creating issues and progress comments need no extra confirmation. Commits, pushes, PRs and merges still happen only when the user asks.
+
+### When a bug comes in
+
+A bug is classified before it is fixed. The question is "did we decide it should work this way?". This is the common practice of handling incidents, problems and changes separately, cut down for a small team.
+
+| What was found | Where it goes |
+|---|---|
+| It does not work as decided | `fix`: reproduce and classify → contain it first (if urgent) → confirm the cause → fix → QA → security gate → release and check live |
+| It works as decided, but the policy should change | a new issue in the `feat` order |
+| It works as decided, but it should look different | a new issue in the `design` order |
+| The data, a setting or how it was used is the problem | fix it after confirmation, or explain |
+
+When a fix turns out to need a policy or design change, the bug's PR only brings back the decided behavior and the rest becomes a new issue. Claude classifies by these rules; no hook enforces it.
 
 ### Stage gate (`workflow.stageGate`)
 

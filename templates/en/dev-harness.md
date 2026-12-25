@@ -69,7 +69,7 @@ How to review: {{#gstack}}gstack skills (plans `/plan-ceo-review`, screens `/pla
 | Type | Order |
 |---|---|
 | New feature (`feat`) | planning → screen design → visual design → technical design → development → QA and design comparison → security gate → release |
-| Bug (`fix`) | find the cause → fix → QA → release |
+| Bug (`fix`) | reproduce and classify → contain it first (if urgent) → confirm the cause → fix → QA → security gate → release and check live |
 | Design change (`design`): looks only | update the design → the user's approval → code → design comparison → release |
 | Design change (`design`): structure or navigation | screen design and UX review → design → the user's approval → code → design comparison → release |
 | Fields or stored data change | same as a new feature |
@@ -77,7 +77,32 @@ How to review: {{#gstack}}gstack skills (plans `/plan-ceo-review`, screens `/pla
 - Leave out a stage the work does not need, with the reason.
 - **A request to change a screen halfway through is a design change too.** Even in the middle of development, change the design first and get it approved again.
 - A design change is finished only when the **main design screens match**, not just the draft that was approved. Carry an approved draft over to the main screens.
-- When a bug fix changes how a screen looks, that part is a design change.
+- When a bug fix would change a policy or how a screen looks, split that part off as a change request (see "When a bug comes in" below).
+
+### When a bug comes in
+
+**Classify it before fixing it.** The question is "did we decide it should work this way?". Look in the requirements, the flow files, the design and the product rules in `AGENTS.md`. If it is written nowhere, do not guess: ask the user.
+
+| What you found | Kind | Where it goes |
+|---|---|---|
+| It does not work the way it was decided | Bug | the `fix` order |
+| It works as decided, but the policy or rule should change | Change request | the new feature (`feat`) order. Settle the policy first, then change the code |
+| It works as decided, but it should look different | Change request | the design change (`design`) order |
+| The code is right; the data, a setting or how it was used is the problem | Not code | fix the data or setting after the user confirms, or explain. If the screen misled people, file a design change |
+
+The `fix` order:
+
+1. **Reproduce**: make the reported problem happen and judge how urgent it is. If it does not happen, write what was tried and what is still needed.
+2. **If urgent, contain it first**: when people cannot use it now, or money, personal data or records are going wrong, stop the damage before the cause is fully known. Pick the smallest of rolling back the last deploy, turning the feature off or giving a workaround; the user confirms any deploy or rollback. Containing it does not finish the work: keep the issue open and go on to 3.
+3. **Confirm the cause** with logs and real data. Call a guess a guess.
+4. **Fix**: change only what brings back the decided behavior. Show that a test for this bug fails before the fix and passes after it.
+5. **QA → security gate (when it applies) → release**: after the deploy, try the same steps on the live site. Repair data that was already saved wrong separately.
+6. **If this bug has happened before**, build a guard with `/lofo-dev-harness:correct`.
+
+**When the fix turns out to need a policy or design change, split it.** Stop, tell the user, and then:
+- The bug's PR only brings back the behavior decided today.
+- The policy or design change becomes a new issue and follows its own order. Each issue names the other's number.
+- If the bug cannot be fixed without the change, keep the bug issue open, contain it as in 2 if needed, and close it with the change.
 {{#stage_gate}}
 
 ### Stage gate
@@ -152,7 +177,7 @@ The hook only sees that a record exists. Record only approvals and permissions t
 - **Issue body**: use the format for the type of work. `docs`, `refactor` and `test` use the `chore` format. The to-do is a checklist of only the stages this work needs (planning, screen design, visual design, technical design, development, QA, security gate, release).
   - `feat`: Goal → Decided → Done when → To do
   - `design`: What should look different → Decided → Done when → To do (What stays only when there is something, before To do)
-  - `fix`: What happened → Steps to reproduce → Expected behavior → To do (Cause and Suggested fix only when known, before To do)
+  - `fix`: What happened → Steps to reproduce → Expected behavior → To do (Cause, Suggested fix and Split off only when there is something, before To do)
   - `chore`: Why it is needed → What to change → To do (What stays only when there is something, before To do)
   - Call an unconfirmed cause a guess. Keep secrets, personal data and the details of an unfixed security hole out of public issues.
 - **Progress**: when a stage is done, check it and add a one-line comment with links to what it produced (requirements, flow board, technical design, PR). Write decisions under "Decided" as they are made; when blocked, comment with the reason and what is needed.

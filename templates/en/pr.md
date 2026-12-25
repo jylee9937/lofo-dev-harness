@@ -72,7 +72,7 @@ Pick the one format that matches the commit type (feat · design · fix · chore
 
 ## Scope (optional)
 
-- <what was not fixed on purpose, and why>
+- <what was not fixed on purpose, and why. Issue numbers for policy or design changes that were split off>
 
 ## Blast radius (optional)
 

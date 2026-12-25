@@ -71,7 +71,7 @@ Leave this note and the type line (`# feat` and so on) out of the issue.
 
 ## Expected behavior
 
-<What should have happened>
+<What should have happened, and where that was decided (requirements, design, a decision). If it is written nowhere, ask the user first>
 
 ## Cause (optional)
 
@@ -81,13 +81,19 @@ Leave this note and the type line (`# feat` and so on) out of the issue.
 
 <How to fix it, and any workaround for now>
 
+## Split off (optional)
+
+- #<number>: <what needs a policy or design change and is handled separately>
+
 ## To do
 
+- [ ] Reproduce and classify: a bug, or a policy or design change
+- [ ] Contain it first: only when damage is happening now
 - [ ] Confirm the cause
 - [ ] Fix, with a test that catches this bug
 - [ ] QA: gates and e2e
 - [ ] Security gate
-- [ ] Release
+- [ ] Release and check the live site
 
 # chore
 
