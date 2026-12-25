@@ -1,0 +1,58 @@
+# Workflow
+
+[About the harness](../README.en.md) · [한국어](workflow.md)
+
+Pick the type of work first, then follow its order. A step that is not needed is dropped with a reason. The full rules go into the `docs/dev-harness.md` that init generates in your project.
+
+| Type | Order |
+|---|---|
+| New feature (`feat`) | planning → screen design → visual design → technical design → development → QA and design comparison → security gate → release |
+| Design change (`design`): look only | update the design → user approves → code → design comparison → release |
+| Design change (`design`): structure or navigation | screen design and UX review → design → user approves → code → design comparison → release |
+| Bug (`fix`) | reproduce and classify → contain it first (if urgent) → confirm the cause → fix → QA → security gate → release and check live |
+
+- When input fields or stored data change, follow the new feature order.
+- A request to change a screen in the middle of the work also starts from the design and is approved again.
+- To block new features and design changes from skipping steps, turn on the [stage gate](../hooks/README.en.md).
+
+## Working from issues (`workflow.issueFirst`)
+
+The usual GitHub way of working: every task is an issue. Turn it on in init, or set `"workflow": {"issueFirst": true}`.
+
+1. **One feature = one issue.** New work starts as an issue. `start-task` picks a matching open issue or creates one in the format for the type of work, and the branch name carries its number (`feat/12-…`).
+   - `feat`: Goal · Decided · Done when · To do
+   - `design`: What should look different · Decided · Done when · To do (What stays only when there is something)
+   - `fix`: What happened · Steps to reproduce · Expected behavior · To do (Cause, Suggested fix and Split off only when there is something)
+   - `chore`: Why it is needed · What to change · To do (What stays only when there is something)
+   - The formats are in `templates/<language>/issue.md`. The harness does not create GitHub's web forms (`.github/ISSUE_TEMPLATE/`).
+2. **Progress on the issue**: the body holds a checklist of only the stages the work needs (planning, screen design, visual design, technical design, development, QA, security gate, release). Each finished stage is checked and gets a comment with links. The issue list shows how far each task has come.
+3. **The PR closes the issue**: the last PR says `Closes #n`, intermediate ones `Refs #n`. Merging closes the issue.
+4. **Enforced**: a hook blocks creating a PR without an issue reference.
+
+With the workflow on, creating issues and progress comments need no extra confirmation. Commits, pushes, PRs and merges still happen only when the user asks.
+
+## When a bug comes in
+
+A bug is classified before it is fixed. The question is "did we decide it should work this way?". This is the common practice of handling incidents, problems and changes separately, cut down for a small team.
+
+| What was found | Where it goes |
+|---|---|
+| It does not work as decided | `fix`: reproduce and classify → contain it first (if urgent) → confirm the cause → fix → QA → security gate → release and check live |
+| It works as decided, but the policy should change | a new issue in the `feat` order |
+| It works as decided, but it should look different | a new issue in the `design` order |
+| The data, a setting or how it was used is the problem | fix it after confirmation, or explain |
+
+When a fix turns out to need a policy or design change, the bug's PR only brings back the decided behavior and the rest becomes a new issue. Claude classifies by these rules; no hook enforces it.
+
+## PR body formats
+
+Each commit type has a set PR format (`templates/<language>/pr.md`), so why a change was made and how it was checked are always in the same place. Headings and text are in the project language.
+
+| Type | Always | Only when there is something to say |
+|---|---|---|
+| `feat` | Why · What changed · Verification | Scope · Tradeoffs · Blast radius |
+| `design` | Why · Changed screens · Design comparison · Verification | Scope · Blast radius |
+| `fix` | Problem · Change · Verification | Scope · Blast radius |
+| `chore` (also `docs`, `refactor`, `test`) | Why · What changed · Verification | Scope · Blast radius |
+
+The formats go into `AGENTS.md` and dev-harness §3, and a hook repeats them right before a PR is created. They never block a PR. In a project that already uses the harness, update the plugin and run `/lofo-dev-harness:init --refresh` to update its docs.

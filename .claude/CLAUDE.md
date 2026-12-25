@@ -6,5 +6,6 @@
 - PR 본문은 종류(feat · design · fix · chore)에 맞춰 `templates/ko/pr.md`의 틀로 쓴다. 두 틀 모두 안내 주석과 종류 제목(`# feat` 등)은 본문에 넣지 않는다.
 - 커밋·푸시·PR·병합은 사용자가 요청할 때만 한다.
 - `templates/ko`와 `templates/en`은 항상 함께 고친다.
+- README는 소개와 시작하는 법만 짧게 둔다. 기능 설명은 `skills/<이름>/README.md`, `hooks/README.md`, `docs/workflow.md`에 쓰고 영어(`*.en.md`)도 함께 고친다.
 - PR 전에 `python3 -m unittest discover -s tests`와 `claude plugin validate . --strict`를 돌린다.
 - 공개 저장소다. 개인 경로, 비공개 프로젝트 이름, 내부 정보는 넣지 않는다.
