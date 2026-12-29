@@ -438,7 +438,7 @@ class Variants(ProjectTestCase):
         doc = docs["doc_block"]
         self.assertIn("이슈 만들기(또는 고르기)\n  → main 최신화", doc)
         self.assertIn("### 이슈로 일하기", doc)
-        self.assertIn("**기능 하나 = 이슈 하나.**", doc)
+        self.assertIn("**이슈 하나 = 브랜치 하나 = PR 하나.**", doc)
         cfg["language"] = "en"
         docs = render.render_documents(cfg)
         self.assertIn("New work starts as a repository issue", docs["agents_block"])
@@ -448,6 +448,24 @@ class Variants(ProjectTestCase):
             cfg["workflow"] = bad
             with self.subTest(bad=bad):
                 self.assertIn(message, "\n".join(render.validate(cfg)))
+
+    def test_epics_and_ready_issues(self):
+        labels = {"ko": ["준비됨", "진행 중", "결정 필요", "확인 대기"], "en": ["ready", "in progress", "needs decision", "in review"]}
+        skill = (ROOT / "skills" / "start-task" / "SKILL.md").read_text(encoding="utf-8")
+        for lang in render.LANGS:
+            cfg = copy.deepcopy(EXAMPLE)
+            cfg["language"] = lang
+            off = render.render_documents(cfg)
+            self.assertNotIn("epic:", off["doc_block"])
+            self.assertNotIn(f"`{labels[lang][0]}`", off["agents_block"])
+            cfg["workflow"] = {"issueFirst": True}
+            docs = render.render_documents(cfg)
+            self.assertIn("`epic: <", docs["doc_block"])
+            self.assertIn(f"`{labels[lang][0]}`", docs["agents_block"])
+            for label in labels[lang]:
+                with self.subTest(label=label):
+                    self.assertIn(f"  - `{label}`", docs["doc_block"])
+                    self.assertIn(f"`{label}`", skill, "start-task sets the same labels as the rules")
 
     def test_stage_gate(self):
         for lang, order, gate in (("ko", "### 작업 종류별 순서", "### 단계 관문"),
@@ -485,11 +503,13 @@ class Variants(ProjectTestCase):
 
     def test_issue_templates_match_the_rules(self):
         always = {
-            "ko": {"feat": ["목표", "정한 것", "끝난 기준", "할 일"],
+            "ko": {"epic": ["목표", "정한 것", "끝난 기준", "이슈 순서"],
+                   "feat": ["목표", "정한 것", "끝난 기준", "할 일"],
                    "design": ["바꾸고 싶은 것", "정한 것", "끝난 기준", "할 일"],
                    "fix": ["무슨 일이 있었나", "다시 일으키는 방법", "기대한 동작", "할 일"],
                    "chore": ["왜 필요한가", "바꿀 것", "할 일"]},
-            "en": {"feat": ["Goal", "Decided", "Done when", "To do"],
+            "en": {"epic": ["Goal", "Decided", "Done when", "Issue order"],
+                   "feat": ["Goal", "Decided", "Done when", "To do"],
                    "design": ["What should look different", "Decided", "Done when", "To do"],
                    "fix": ["What happened", "Steps to reproduce", "Expected behavior", "To do"],
                    "chore": ["Why it is needed", "What to change", "To do"]},

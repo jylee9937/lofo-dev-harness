@@ -1,11 +1,31 @@
 <!--
 Pick the one format that matches the type of work (feat · design · fix · chore). docs, refactor and test use the chore format.
+Big work that needs two or more issues is grouped with the epic format. An epic has no to-do list; its linked issues show the progress.
 Leave this note and the type line (`# feat` and so on) out of the issue.
 - Keep an "(optional)" section only when there is something to say; otherwise delete it with its heading. Drop "(optional)" from the headings you keep.
 - Under "To do", keep only the stages this work needs.
 - Do not make up what was not checked. If it is unknown, write "not known yet".
 - Keep secrets, personal data and the details of an unfixed security hole out of public issues.
 -->
+
+# epic
+
+## Goal
+
+<One or two sentences: what and why, and what is different when the whole group is done>
+
+## Decided
+
+- <Decisions that span several issues, with dates. A decision about one issue goes on that issue>
+
+## Done when
+
+- <what the user can do once this is finished, in a sentence that can be checked end to end after every issue is closed>
+
+## Issue order
+
+1. #<number>
+2. #<number> (after #<number that must finish first>)
 
 # feat
 
@@ -20,6 +40,11 @@ Leave this note and the type line (`# feat` and so on) out of the issue.
 ## Done when
 
 - <what the user can do once this is finished, in a sentence that can be checked>
+
+## Before starting (optional)
+
+- Must finish first: #<number>
+- Touches: <folders, screens, DB tables, so that issues worked on at the same time do not overlap>
 
 ## To do
 
@@ -50,6 +75,11 @@ Leave this note and the type line (`# feat` and so on) out of the issue.
 ## What stays (optional)
 
 - <screens or behavior this does not touch>
+
+## Before starting (optional)
+
+- Must finish first: #<number>
+- Touches: <folders, screens, DB tables, so that issues worked on at the same time do not overlap>
 
 ## To do
 
@@ -85,6 +115,11 @@ Leave this note and the type line (`# feat` and so on) out of the issue.
 
 - #<number>: <what needs a policy or design change and is handled separately>
 
+## Before starting (optional)
+
+- Must finish first: #<number>
+- Touches: <folders, screens, DB tables, so that issues worked on at the same time do not overlap>
+
 ## To do
 
 - [ ] Reproduce and classify: a bug, or a policy or design change
@@ -108,6 +143,11 @@ Leave this note and the type line (`# feat` and so on) out of the issue.
 ## What stays (optional)
 
 - <what this work leaves alone, and why>
+
+## Before starting (optional)
+
+- Must finish first: #<number>
+- Touches: <folders, screens, DB tables, so that issues worked on at the same time do not overlap>
 
 ## To do
 

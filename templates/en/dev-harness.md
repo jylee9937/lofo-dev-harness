@@ -7,7 +7,7 @@
 
 - Stack: {{framework_name}} · {{db_name}} · {{hosting_name}} · {{pm}}{{#ui}} · {{ui_name}}{{/ui}}
 - Mode: {{mode_name}} (§4)
-- One feature = one branch = one PR.
+- One task = one branch = one PR.
 - Backend work is explained first and decided together, then implemented (§6).
 - Done means gates and e2e pass, not a manual check (§7).
 
@@ -158,7 +158,7 @@ The hook only sees that a record exists. Record only approvals and permissions t
 5. **External services and compliance**: payments, personal data, consent
 6. **Risks and alternatives**: trade-offs, MVP scope
 
-## 3. One feature = one PR
+## 3. One task = one PR
 
 ```
 {{#issue_first}}create (or pick) the issue
@@ -173,16 +173,30 @@ The hook only sees that a record exists. Record only approvals and permissions t
 
 ### Working from issues
 
-- **One feature = one issue.** New work starts as a repository issue, and its branch is named after it: `<type>/<number>-<summary>`. In Claude Code, `/lofo-dev-harness:start-task` picks or creates the issue. Write issues in English.
+- **One issue = one branch = one PR.** The unit to fix, merge and revert stays the same. When the work needs two or more PRs, split the issue and group the parts under an epic. New work starts as a repository issue, and its branch is named after it: `<type>/<number>-<summary>`. In Claude Code, `/lofo-dev-harness:start-task` picks or creates the issue. Write issues in English.
+- **Epic**: one big piece of work that needs two or more issues. Do not make one for work a single issue finishes.
+  - Title `epic: <the big work>`; body Goal → Decided → Done when → Issue order. Link the issues as GitHub sub-issues.
+  - An epic has no branch or PR of its own. When all its issues are closed, check "Done when", show the user, and close it once the user confirms.
 - **Issue body**: use the format for the type of work. `docs`, `refactor` and `test` use the `chore` format. The to-do is a checklist of only the stages this work needs (planning, screen design, visual design, technical design, development, QA, security gate, release).
   - `feat`: Goal → Decided → Done when → To do
   - `design`: What should look different → Decided → Done when → To do (What stays only when there is something, before To do)
   - `fix`: What happened → Steps to reproduce → Expected behavior → To do (Cause, Suggested fix and Split off only when there is something, before To do)
   - `chore`: Why it is needed → What to change → To do (What stays only when there is something, before To do)
+  - When another issue must finish first, or the work may overlap with other issues, add "Before starting" before To do.
   - Call an unconfirmed cause a guess. Keep secrets, personal data and the details of an unfixed security hole out of public issues.
+- **An issue that can be built**: add the `ready` label when all of these hold. If something is missing, settle that with the user first. Never add the label unchecked.
+  1. "Done when" (for a `fix`, Expected behavior; for a `chore`, What to change) can be checked with a test or on screen.
+  2. Nothing is left for the user to decide. If screens change, the design is approved.
+  3. Every issue that must finish first is closed.
+  4. It does not change the same files or DB tables as another `in progress` issue.
+- **Status labels**: one at a time on an open issue. None while the plan or design is still being settled, and none on epics.
+  - `ready`: can be built
+  - `in progress`: being built
+  - `needs decision`: cannot go on without the user's answer. Comment with one question and a recommended answer
+  - `in review`: the PR is open and waits to be merged
 - **Progress**: when a stage is done, check it and add a one-line comment with links to what it produced (requirements, flow board, technical design, PR). Write decisions under "Decided" as they are made; when blocked, comment with the reason and what is needed.
-- **PR**: start the body with `Closes #n` (the PR that finishes the issue) or `Refs #n` (an intermediate PR). Merging closes the issues linked with `Closes`. Without an issue reference, a hook blocks PR creation.
-- In a project with this workflow on, creating issues, progress comments and checklist updates need no extra confirmation. Commits, pushes, PRs and merges still happen only when the user asks.
+- **PR**: start the body with `Closes #n`. `Refs #n` is for the exception that has to be split into PRs, such as releasing the database first; write the reason on the issue. Never put an epic's number after `Closes`. Merging closes the issues linked with `Closes`. Without an issue reference, a hook blocks PR creation.
+- In a project with this workflow on, creating issues, progress comments, checklist updates and labels need no extra confirmation. Commits, pushes, PRs and merges still happen only when the user asks.
 {{/issue_first}}
 
 ### Writing the PR body

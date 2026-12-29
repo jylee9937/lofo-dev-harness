@@ -10,7 +10,9 @@ Answer in the project's language (`language` in `.harness/config.json`), or in t
 
 ## 1. Task description
 
-Take it from the arguments. If there are none, ask one question: what task to start.
+Take it from the arguments. If there are none:
+- In an issue-first project (`"workflow": {"issueFirst": true}`), list the issues that can be built: `gh issue list --state open --label "<ready label>"` (names in 2-1). Drop any whose "Before starting" names an open issue. Ask one question: which one to start, with the first in its epic's order, or else the oldest, as the recommendation.
+- Otherwise, or when the list is empty, ask one question: what task to start.
 
 ## 2. Uncommitted work
 
@@ -31,6 +33,13 @@ git branch --show-current
 Do this step when `.harness/config.json` has `"workflow": {"issueFirst": true}`. Skip it otherwise.
 
 - Look for an open issue that already describes the task: `gh issue list --state open --search "<key words>"`. If one fits, ask one question: use #<number> (Recommended) / create a new issue.
+- **An epic is never the task itself.** If the best match is an epic, pick one of its open sub-issues.
+- **Big work that needs two or more PRs**: propose an epic and its issues, each finished by one PR, in order. Ask one question: create them as proposed (Recommended) / change the split / one issue only. Then create the epic (title `epic: <the big work>`, the `epic` format), create the issues, link them, and start with the first one that is not blocked.
+  ```bash
+  gh issue edit <epic> --add-sub-issue <issue>
+  # older gh without that flag:
+  gh api "repos/{owner}/{repo}/issues/<epic>/sub_issues" -F sub_issue_id="$(gh api "repos/{owner}/{repo}/issues/<issue>" --jq .id)"
+  ```
 - Otherwise create one. Title: the task in one line. Body: the format for the task's type from `${CLAUDE_PLUGIN_ROOT}/templates/<language>/issue.md`, in the project language:
   - `feat` for something new, `design` for a change to how existing screens look, `fix` for something that behaves wrongly, `chore` for the rest (`docs`, `refactor` and `test` too). The branch in step 3 uses the same judgment. For a reported bug, classify it first with the table in "When a bug comes in" (§2 of the dev-harness doc): find where the expected behavior was decided. If it works as decided and the policy or the look should change, it is a `feat` or `design`, not a `fix`. If the decision is written nowhere, ask one question.
   - When a report holds both a bug and a change, make two issues that name each other and start with the bug.
@@ -40,6 +49,22 @@ Do this step when `.harness/config.json` has `"workflow": {"issueFirst": true}`.
   gh issue create --title "<title>" --body-file <filled body>
   ```
   In an issue-first project this needs no extra confirmation.
+- **Ready or not.** Check the four conditions under "Working from issues" (§3 of the dev-harness doc): a checkable result, nothing left for the user to decide (including the design, when screens change), earlier issues closed, no overlap with an issue in progress.
+  - An earlier issue is still open, or the files overlap: say which, and ask one question: start another issue (Recommended) / start this one anyway.
+  - Something is undecided: start at that stage with the user, without a status label. Add the ready label when all four hold.
+- **Status labels**, one at a time, in the project language:
+
+  | ko | en | When |
+  |---|---|---|
+  | `준비됨` | `ready` | all four conditions hold |
+  | `진행 중` | `in progress` | development starts |
+  | `결정 필요` | `needs decision` | blocked on the user; comment with one question and a recommended answer |
+  | `확인 대기` | `in review` | the PR is open |
+
+  ```bash
+  gh label list --search "<label>"          # create only when it is missing: gh label create "<label>"
+  gh issue edit <number> --remove-label "<old>" --add-label "<new>"
+  ```
 - If `gh` is missing or not signed in, say so and stop: the workflow needs it. Suggest `! gh auth login`.
 - Keep the issue number for the branch name and the report.
 
@@ -105,7 +130,7 @@ Then decide:
 ```
 Ready.
 
-Issue:   <#number and link, in an issue-first project>
+Issue:   <#number and link, its epic if any, in an issue-first project>
 Branch:  <branch>
 Base:    <git log --oneline -1 of the default branch>
 Harness: <e.g. "collaborative · Codex <model> <effort> · gates: lint, typecheck, build" | "not set up: run /lofo-dev-harness:init">
@@ -115,7 +140,7 @@ Notes:   <backend-sensitive? handoff blockers?>
 
 Write the report in the project's language.
 
-In an issue-first project, also add a short comment on the issue: the branch and the starting stage.
+In an issue-first project, also add a short comment on the issue: the branch and the starting stage. When the work starts at development, change the status label to in progress.
 
 ## Errors
 
