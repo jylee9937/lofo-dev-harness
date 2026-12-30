@@ -1,6 +1,6 @@
 <!--
 Pick the one format that matches the commit type (feat · design · fix · chore). docs, refactor and test use the chore format.
-- With an issue, start the body with `Closes #n` (this PR finishes it) or `Refs #n` (an intermediate PR).
+- With an issue, start the body with `Closes #n`. One PR finishes one issue. `Refs #n` is for the exception that has to be split, such as releasing the database first. Never put an epic's number after `Closes`.
 - Keep an "(optional)" section only when there is something to say; otherwise delete it with its heading. Drop "(optional)" from the headings you keep.
 - "Verification" lists only what was really run. Keep failures and skips too, with the numbers and the reason.
 -->

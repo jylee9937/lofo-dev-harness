@@ -49,7 +49,8 @@ Claude enters through `CLAUDE.md → @AGENTS.md`, and Codex reads this same file
 - The source of truth for how screens look, are laid out and flow is {{design_name}}. Change it there first, then align the flow files and the code, and check the screens against it. Bug fixes that do not change the look are the exception.
 {{/tool_source}}
 {{#issue_first}}
-- New work starts as a repository issue, and the branch name carries its number (`feat/<number>-<summary>`). When a stage is done, check it on the issue and comment. PR bodies say `Closes #<number>` (or `Refs #<number>` for an intermediate PR). A hook blocks PRs without an issue reference.
+- New work starts as a repository issue, and the branch name carries its number (`feat/<number>-<summary>`). When a stage is done, check it on the issue and comment. One PR finishes one issue, and its body says `Closes #<number>` (`Refs #<number>` for the exception that has to be split). A hook blocks PRs without an issue reference.
+- Big work that needs two or more issues is grouped under an epic issue with sub-issues. Only issues with nothing left to decide get the `ready` label, and building starts from `ready` issues (dev-harness §3).
 {{/issue_first}}
 - A new feature (`feat`) goes planning → screen design → visual design → technical design → development → QA and design comparison → security gate → release. A request that changes how a screen looks, even halfway through, goes design → the user's approval → code. A bug fix (`fix`) that keeps the look is exempt.
 - Classify a bug before fixing it. If it does not work as decided, it is a `fix`. If it works as decided but the policy or the look should change, split it off as a change request in the `feat` or `design` order. When the decided behavior is written nowhere, ask the user. When damage is happening now, contain it first, then find the cause (dev-harness doc §2).

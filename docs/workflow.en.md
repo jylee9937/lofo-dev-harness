@@ -17,19 +17,28 @@ Pick the type of work first, then follow its order. A step that is not needed is
 
 ## Working from issues (`workflow.issueFirst`)
 
-The usual GitHub way of working: every task is an issue. Turn it on in init, or set `"workflow": {"issueFirst": true}`.
+The usual GitHub way of working: every task is an issue, and big work is grouped under an epic. Turn it on in init, or set `"workflow": {"issueFirst": true}`.
 
-1. **One feature = one issue.** New work starts as an issue. `start-task` picks a matching open issue or creates one in the format for the type of work, and the branch name carries its number (`feat/12-…`).
+| Unit | Meaning | Finished when |
+|---|---|---|
+| Epic | one big piece of work that needs two or more issues | every issue is closed and the user has checked "Done when" |
+| Issue | one task inside it. Small work is an issue without an epic | its PR is merged |
+| PR | the code that finishes one issue | it is merged |
+
+1. **One issue = one PR.** New work starts as an issue. `start-task` picks a matching open issue or creates one in the format for the type of work, and the branch name carries its number (`feat/12-…`).
    - `feat`: Goal · Decided · Done when · To do
    - `design`: What should look different · Decided · Done when · To do (What stays only when there is something)
    - `fix`: What happened · Steps to reproduce · Expected behavior · To do (Cause, Suggested fix and Split off only when there is something)
    - `chore`: Why it is needed · What to change · To do (What stays only when there is something)
+   - "Before starting" is added when another issue must finish first or the work may overlap.
+   - `epic`: Goal · Decided · Done when · Issue order. Its issues are linked as GitHub sub-issues.
    - The formats are in `templates/<language>/issue.md`. The harness does not create GitHub's web forms (`.github/ISSUE_TEMPLATE/`).
-2. **Progress on the issue**: the body holds a checklist of only the stages the work needs (planning, screen design, visual design, technical design, development, QA, security gate, release). Each finished stage is checked and gets a comment with links. The issue list shows how far each task has come.
-3. **The PR closes the issue**: the last PR says `Closes #n`, intermediate ones `Refs #n`. Merging closes the issue.
-4. **Enforced**: a hook blocks creating a PR without an issue reference.
+2. **Build from ready issues**: an issue gets the `ready` label when its result can be checked, nothing is left to decide, the issues before it are closed, and it does not overlap with an issue in progress. After that its state is `in progress`, `needs decision` or `in review`. `start-task` without a task description shows the `ready` issues.
+3. **Progress on the issue**: the body holds a checklist of only the stages the work needs (planning, screen design, visual design, technical design, development, QA, security gate, release). Each finished stage is checked and gets a comment with links. The issue list shows how far each task has come.
+4. **The PR closes the issue**: the PR body says `Closes #n`, and merging closes the issue. `Refs #n` is for the exception that has to be split, such as releasing the database first.
+5. **Enforced**: a hook blocks creating a PR without an issue reference. Epics, labels and one PR per issue are rules Claude follows; no hook enforces them.
 
-With the workflow on, creating issues and progress comments need no extra confirmation. Commits, pushes, PRs and merges still happen only when the user asks.
+With the workflow on, creating issues, progress comments and label changes need no extra confirmation. Commits, pushes, PRs and merges still happen only when the user asks.
 
 ## When a bug comes in
 
