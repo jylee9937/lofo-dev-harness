@@ -62,7 +62,7 @@
 | 6 | QA | 검사·e2e 통과 기록, 코드 리뷰 | §7 |
 | 7 | 배포 | PR 병합과 배포 | §3, §5, §9 |
 
-검토 방법: {{#gstack}}gstack 스킬 (기획 `/plan-ceo-review`, 화면 `/plan-design-review`, 기술 `/plan-eng-review`).{{/gstack}}{{^gstack}}Claude 서브에이전트에게 분석·아키텍처·비평 역할을 맡긴다{{#codex}}. Codex에게 2차 의견을 받는다{{/codex}}.{{/gstack}}
+검토 방법: {{#gstack}}gstack 스킬 ({{#gstack_gate}}코드를 쓰기 전 `/autoplan`, PR 전 `/review`. 하나씩 볼 때는 {{/gstack_gate}}기획 `/plan-ceo-review`, 화면 `/plan-design-review`, 기술 `/plan-eng-review`).{{/gstack}}{{^gstack}}Claude 서브에이전트에게 분석·아키텍처·비평 역할을 맡긴다{{#codex}}. Codex에게 2차 의견을 받는다{{/codex}}.{{/gstack}}
 
 ### 작업 종류별 순서
 
@@ -126,6 +126,20 @@
 
 훅은 기록이 있는지만 본다. 확정과 허락은 사용자가 실제로 한 말만 적는다. Codex나 셸 명령으로 고친 화면 코드는 그 자리에서 막지 못하고 PR을 만들 때 걸린다.
 {{/stage_gate}}
+{{#gstack_gate}}
+
+### gstack 관문
+
+| 언제 | 막는 조건 | 해당하는 작업 |
+|---|---|---|
+| 코드를 고칠 때 | `/autoplan`을 끝내고 승인받은 기록이 없다 | `feat` · `design` |
+| PR을 만들 때 (초안 PR은 제외) | `/review`를 끝낸 기록이 없거나, 그 뒤에 코드가 바뀌었다 | 전부 |
+
+- 기록은 검토가 끝까지 갔을 때 훅이 남긴다. 직접 적지 않는다. 시작만 하고 멈춘 검토는 세지 않는다.
+- 작업 브랜치를 만들기 전에 돌린 `/autoplan`은 그 뒤에 처음 코드를 고치는 브랜치 하나에 쓰인다.
+- 지금 상태는 플러그인의 `scripts/gstack_gate.py status`로 본다(막힐 때 뜨는 안내에 전체 경로가 있다).
+- `skip autoplan|review --reason <이유> --quote "<사용자가 한 말>"`: **사용자가 허락한 경우만**. `/review`를 건너뛴 허락은 지금 코드에만 쓰인다.
+{{/gstack_gate}}
 
 ### 화면 설계와 UX 검토
 

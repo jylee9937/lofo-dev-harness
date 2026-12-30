@@ -274,6 +274,11 @@
           "default": false,
           "description": "Stage gate for `feat` and `design` branches: a hook blocks screen edits before the design is approved, PRs without a comparison of the built screens with the design, and merges or deploys with differences left or a needed security GO missing. `fix` and `chore` work is exempt. Records live in .harness/work/ and are written with scripts/stage.py."
         },
+        "gstackGate": {
+          "type": "boolean",
+          "default": false,
+          "description": "gstack gate: a hook blocks code edits on `feat` and `design` branches before gstack `/autoplan` is approved, and PRs (drafts excepted) whose current code gstack `/review` has not seen. `fix` and `chore` work needs `/review` only. The hook records finished reviews itself. Needs integrations.gstack."
+        },
         "screenCode": {
           "type": "array",
           "items": { "type": "string" },
