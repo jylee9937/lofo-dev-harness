@@ -191,7 +191,7 @@ lofo-dev-harness/
 │  └─ issue-link-guard.py      ✅ 이슈 먼저 작업하기: 이슈 연결 없는 `gh pr create`를 막음 (막는 훅은 이것과 stage.py, gstack_gate.py 셋)
 ├─ agents/                     # QA 판단 에이전트 (시각, 흐름, 반박 검증)
 ├─ scripts/
-│  ├─ render.py                ✅ 설정 → AGENTS.md 블록, CLAUDE.md, 하네스 문서, .gitignore
+│  ├─ render.py                ✅ 설정 → AGENTS.md 블록, CLAUDE.md, 하네스 문서, .gitignore, CI 리뷰 워크플로
 │  ├─ flow.py                  ✅ 흐름 검증·구조 검사(check) → HTML 검토 보드(build)
 │  ├─ stage.py                 ✅ 단계 관문: 단계 기록 명령과 막는 훅을 한 파일에 (다른 저장소에 이 파일만 복사해 켤 수 있음)
 │  ├─ gstack_gate.py           ✅ gstack 관문: `/autoplan` 없는 코드 수정과 `/review` 없는 PR을 막음
@@ -208,6 +208,7 @@ lofo-dev-harness/
 │  ├─ feedback-plan.md         현장 피드백 반영 계획 틀 (D번호, 기본값, 바꿀 자료, 작업 순서)
 │  ├─ issue.md                 종류별 이슈 본문 틀 (epic, feat, design, fix, chore)
 │  └─ pr.md                    종류별 PR 본문 틀 (feat, fix, chore)
+├─ templates/ci/claude-review.yml ✅ PR마다 도는 CI 코드 리뷰 워크플로. 판정이 GO가 아니면 검사 실패
 ├─ templates/wireflow/board.html ✅ 검토 보드 템플릿 (외부 의존성 없음, 라이트·다크, 휴대폰 폭)
 ├─ templates/security/review-prompt.md ✅ 독립 보안 검토 지시문 틀 (읽기 전용, 판정 줄)
 ├─ templates/figma/font-swap/  ✅ Figma 글꼴 바꾸기 개발용 플러그인 (자동 작업용 대체 글꼴 ↔ 디자인 글꼴)
@@ -240,6 +241,7 @@ init이 프로젝트에 설정 파일 하나를 만들고, 훅·스크립트·�
 | `docs` | 하네스 문서·핸드오프 위치, 핸드오프 크기 상한 |
 | `integrations` | 노트 앱, 디자인 도구, 화면 정본(`designSource`: 흐름 파일 → 시안 단계부터 디자인 도구), gstack, 할 일 앱 |
 | `workflow` | `issueFirst`: 이슈 먼저 작업하기 (이슈 → 번호 붙은 브랜치 → `Closes #번호` PR, 연결 없는 PR은 훅이 막음). `stageGate`: 단계 관문, `gstackGate`: gstack 관문, `screenCode`: 화면 코드로 볼 경로 정규식 |
+| `ciReview` | CI 코드 리뷰: 켜기, 모델, 리뷰할 봇 |
 | `designSystem` | 디자인 시스템(astryx/shadcn/other/none), 이름, 테마, 프리셋, 문서 위치. 없으면 `none`과 같음 |
 | `autonomous` | 자율 모드일 때 필수: 시간대, 작업 시간, 정리 시각, 결정 질문 시각, 주간 사용량 상한 |
 
@@ -256,7 +258,8 @@ init이 프로젝트에 설정 파일 하나를 만들고, 훅·스크립트·�
 7. 통과 검사 명령: `package.json`에서 추측 후 확인
 8. 함께 쓸 도구 (노트 앱, Figma, gstack, 할 일 앱 등, 여러 개 선택)
 9. 이슈 먼저 작업하기 (켬 / 끔): GitHub 저장소이고 `gh`가 로그인돼 있으면 켜기를 추천
-10. Codex 사용 여부와 모델
+10. CI 코드 리뷰 (켬 / 끔): 비용이 들어서 끄기를 추천
+11. Codex 사용 여부와 모델
 
 이미 있는 프로젝트에 적용할 때는 `<!-- lofo-dev-harness:start -->` ~ `<!-- lofo-dev-harness:end -->` 블록 안쪽만 만들거나 다시 씁니다. 프로젝트에서 직접 쓴 규칙은 그대로 둡니다. 예전 하네스 블록과 겹치는 내용이 있으면 init이 목록으로 보여 주고, 지울지 물어봅니다.
 
@@ -274,6 +277,7 @@ init이 프로젝트에 설정 파일 하나를 만들고, 훅·스크립트·�
 3-7. **버그 분류와 흐름** ✅ (v0.12): 개발 하네스 §2, `fix` 틀, start-task 분류
 3-8. **에픽 > 이슈 > PR** ✅ (v0.13): 에픽 틀, `준비됨` 조건, 상태 라벨, start-task의 에픽 나누기와 준비된 이슈 고르기
 3-9. **gstack 관문** ✅ (v0.14): `workflow.gstackGate`, gstack_gate.py. 검토가 끝났다는 기록은 훅이 남김
+3-10. **CI 코드 리뷰** ✅ (v0.15): `ciReview`, templates/ci/claude-review.yml. GO가 아니면 검사 실패, 필수 검사로 거는 일은 프로젝트에서
 4. **QA 모듈**
 5. **자율 모드**: night-shift, Codex 러너 스크립트, worktree 슬롯과 DB 잠금
 6. **추가 프리셋**: Vite ✅, Firebase ✅ (v0.6) / GCP, AWS는 다음

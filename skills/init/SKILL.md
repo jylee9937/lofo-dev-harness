@@ -1,6 +1,6 @@
 ---
 name: init
-description: Set up or refresh lofo-dev-harness in the current project. Asks the user one question at a time (doc language, mode, framework, database, hosting, design system, gate commands, integrations, issue-first workflow, stage gate, Codex), writes .harness/config.json, then generates the AGENTS.md harness block, CLAUDE.md and the dev-harness doc. Use for "set up the harness", "install the harness in this project", "하네스 설치", "하네스 세팅", "하네스 초기화", or after .harness/config.json was edited by hand.
+description: Set up or refresh lofo-dev-harness in the current project. Asks the user one question at a time (doc language, mode, framework, database, hosting, design system, gate commands, integrations, issue-first workflow, stage gate, CI review, Codex), writes .harness/config.json, then generates the AGENTS.md harness block, CLAUDE.md and the dev-harness doc. Use for "set up the harness", "install the harness in this project", "하네스 설치", "하네스 세팅", "하네스 초기화", or after .harness/config.json was edited by hand.
 argument-hint: "[--refresh]"
 ---
 
@@ -78,7 +78,8 @@ Ask in this order:
 9. **Issue-first workflow**: on / off. Recommend on when the project is a GitHub repository and `gh auth status` succeeds; otherwise recommend off and say why. On means: every task starts as a repository issue (one issue per PR, a stage checklist, status labels and progress comments), big work is an epic with sub-issues, the branch carries the issue number, the PR body says `Closes #n`, and a hook blocks `gh pr create` without an issue reference. Write `"workflow": {"issueFirst": true}`.
 10. **Stage gate**: on / off. Recommend on when the project has screens (a web or app framework, or a design tool in question 8). On means: on `feat` and `design` branches a hook blocks screen edits before the design is approved, PRs without a comparison with the design, and merges or deploys with differences left or a security GO missing; `fix` and `chore` are not affected. Add `"stageGate": true` to `workflow`. If screens are not `.tsx`, `.vue`, `.css` or similar files, also set `workflow.screenCode` to path patterns that match them.
     If gstack was chosen in question 8, also ask in the same step for the **gstack gate**: on (Recommended) / off. On means: a hook blocks code edits on `feat` and `design` branches before `/autoplan` is approved, and PRs whose current code `/review` has not seen; `fix` and `chore` need `/review` only. Add `"gstackGate": true` to `workflow`.
-11. **Codex**: use Codex (Recommended when `codex` is installed) / do not use Codex. If used, ask for the model next: the value from `~/.codex/config.toml` is the recommended option. Then ask for effort: `xhigh` (Recommended) / `high`. Fallback order defaults to `["opus", "sonnet", "haiku"]`.
+11. **CI review**: on / off. Ask only when the project is a GitHub repository. Recommend off when the user has not asked for it, and say why: every PR and push uses their Claude subscription or API credit and GitHub Actions minutes. On means: `.github/workflows/claude-review.yml` has Claude review the last commit of every PR, and the `claude-review` check fails unless the verdict is GO. Write `"ciReview": {"enabled": true}`.
+12. **Codex**: use Codex (Recommended when `codex` is installed) / do not use Codex. If used, ask for the model next: the value from `~/.codex/config.toml` is the recommended option. Then ask for effort: `xhigh` (Recommended) / `high`. Fallback order defaults to `["opus", "sonnet", "haiku"]`.
 
 These are not asked. Mention them in the summary so the user can change them:
 - QA port 3100
@@ -112,7 +113,7 @@ The output lists each file as `created`, `updated`, `inserted` or `unchanged`.
 - Validation errors: fix the config and run it again. If the fix is a choice, ask the user.
 - Marker errors: tell the user which file to fix. Do not rewrite it yourself.
 
-The renderer only touches text between `<!-- lofo-dev-harness:start -->` and `<!-- lofo-dev-harness:end -->`, an `@AGENTS.md` line in `CLAUDE.md`, and two lines in `.gitignore`.
+The renderer only touches text between `<!-- lofo-dev-harness:start -->` and `<!-- lofo-dev-harness:end -->`, an `@AGENTS.md` line in `CLAUDE.md`, the harness lines in `.gitignore`, and, with `ciReview` on, the whole of `.github/workflows/claude-review.yml`. If a workflow with that name exists and the harness did not make it, the renderer stops: ask the user whether to rename theirs or leave the CI review off.
 
 ## 6. Overlapping rules
 
@@ -132,4 +133,5 @@ Never delete anything without a yes.
 - Next step:
   - If the design system is Astryx or shadcn/ui and it is not installed yet, offer to run `/lofo-dev-harness:design-system` now.
   - Otherwise: `/lofo-dev-harness:start-task <task>`.
+- With the CI review on, what the user still has to do: add one repository secret (`CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`, or `ANTHROPIC_API_KEY`), watch the results for a few days, then make `claude-review` a required check on the default branch. Never ask for the secret's value, and do not change branch protection yourself.
 - Do not commit. Offer to commit the generated files on a branch.

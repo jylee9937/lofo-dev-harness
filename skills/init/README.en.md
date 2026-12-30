@@ -15,6 +15,7 @@ The full procedure Claude follows is in [`SKILL.md`](SKILL.md).
 | `CLAUDE.md` | `@AGENTS.md` import. |
 | `docs/dev-harness.md` | Roles, process, stack and design system rules, backend collaboration, gates, records, and deploys and operations (deploy order, live data edits, field feedback, wrap-up), as a managed block. |
 | `.gitignore` | `.harness/config.local.json` and `.harness/local/` for machine-specific values. |
+| `.github/workflows/claude-review.yml` | The [code review in CI](../../docs/workflow.en.md) that runs on every PR. Only with `ciReview` on; the whole file is managed. |
 
 Re-rendering only rewrites text between the markers. Your own notes outside them are kept.
 

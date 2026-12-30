@@ -297,6 +297,16 @@ As one line: `{{gates_chain}}`
 - When the same kind of bug happens twice, do not stop at the fix: use `/lofo-dev-harness:correct` to build a guard that keeps it from coming back.
 - For anything you could not verify, say why and give the command to run next.
 - End the completion report with how the user can check it themselves (`{{dev_cmd}}` → the URL to open).
+{{#ci_review}}
+
+### CI code review
+
+- Opening a PR or pushing to it makes Claude review the last commit in GitHub Actions and leave `VERDICT: GO / NO-GO (head=<commit>)` in one PR comment. A new push updates the same comment.
+- The `claude-review` check passes only on GO. It fails on a critical or high finding, on a review that did not finish, and on a draft PR.
+- Do not merge before the check passes. If a finding is wrong or the merge cannot wait, merge **only when the user allows it**, and write the reason in the PR body.
+- A review that did not finish is not a NO-GO. Find the reason in the run log (missing secret, usage limit, timeout) and run it again.
+- Do not edit `.github/workflows/claude-review.yml` by hand. A PR that changes this file is reviewed by the changed version, so show the user what changed.
+{{/ci_review}}
 
 ## 8. Docs and records
 
