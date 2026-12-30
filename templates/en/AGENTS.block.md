@@ -60,6 +60,9 @@ Claude enters through `CLAUDE.md → @AGENTS.md`, and Codex reads this same file
 {{#gstack_gate}}
 - A hook also enforces the gstack reviews: `feat` and `design` work cannot change code before `/autoplan` has run and been approved, and no work can open a PR before `/review` has finished on the current code. The hook keeps the record. Check that `/autoplan` is done before handing code to Codex too (dev-harness doc §2).
 {{/gstack_gate}}
+{{#ci_review}}
+- Claude reviews the last commit of every PR in CI (the `claude-review` check). On NO-GO, fix it and push again, and do not merge before the check passes. If you think a finding is wrong, show the user why and let them decide (dev-harness doc §7).
+{{/ci_review}}
 - Write PR bodies in the format for their type: `feat` and `chore` use Why → What changed → Verification, `design` uses Why → Changed screens → Design comparison → Verification, `fix` uses Problem → Change → Verification. Optional sections and details are in the dev-harness doc §3.
 - When a decision is needed, ask one question at a time with the recommended option first.
 - Write explanations, questions and reports to the user in plain English from start to finish. Keep only file paths, commands and code names as they are. After a long task or a context summary, check the language again before writing the report.

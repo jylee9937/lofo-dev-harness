@@ -15,6 +15,7 @@
 - 작업 도중에 나온 화면 수정 요청도 시안부터 고치고 다시 확정받습니다.
 - 새 기능과 디자인 수정이 순서를 건너뛰지 못하게 막으려면 [단계 관문](../hooks/README.md)을 켭니다.
 - gstack의 `/autoplan`(코드 전)과 `/review`(PR 전)를 빠뜨리지 못하게 하려면 [gstack 관문](../hooks/README.md)을 켭니다.
+- PR마다 자동으로 리뷰하게 하려면 [CI 코드 리뷰](#ci에서-코드-리뷰하기-cireview)를 켭니다.
 
 ## 이슈로 일하기 (`workflow.issueFirst`)
 
@@ -40,6 +41,34 @@ GitHub에서 흔히 쓰는 방식 그대로, 작업을 이슈 단위로 관리�
 5. **강제**: 이슈 연결이 없는 PR은 훅이 만들지 못하게 막습니다. 에픽, 라벨, 이슈당 PR 하나는 Claude가 따르는 규칙이고 훅으로 막지는 않습니다.
 
 이 흐름을 켜면 이슈 만들기, 진행 댓글, 라벨 바꾸기는 따로 묻지 않습니다. 커밋·푸시·PR·병합은 여전히 요청할 때만 합니다.
+
+## CI에서 코드 리뷰하기 (`ciReview`)
+
+PR을 열거나 커밋을 더 올릴 때마다 GitHub Actions에서 Claude가 마지막 커밋을 리뷰합니다. 세션이 리뷰를 빠뜨려도 돌고, 필수 검사로 걸면 GitHub 웹에서 하는 병합도 막습니다.
+
+| 결과 | `claude-review` 검사 |
+|---|---|
+| GO: critical·high 문제가 없고 변경을 끝까지 읽음 | 통과 |
+| NO-GO: critical·high 문제가 있음 | 실패 |
+| 판정 없음: 오류, 한도, 시간 초과, 비밀값 없음, 포크 PR | 실패 |
+| 초안 PR | 실패 (리뷰는 하지 않음) |
+
+판정은 PR 댓글 하나에 `판정: GO (head=<커밋>)` 형식으로 남고, 새 커밋을 올리면 그 댓글을 고칩니다.
+
+켜는 순서:
+
+1. 설정에 `"ciReview": {"enabled": true}`를 넣고 `/lofo-dev-harness:init --refresh`를 실행합니다. `.github/workflows/claude-review.yml`이 생깁니다.
+2. 저장소 비밀값을 하나만 넣습니다. Claude 구독으로 돌리려면 `claude setup-token`으로 만든 값을 `CLAUDE_CODE_OAUTH_TOKEN`에, API 요금으로 돌리려면 키를 `ANTHROPIC_API_KEY`에 넣습니다. Claude GitHub 앱은 없어도 됩니다.
+3. 며칠은 결과만 봅니다. 필수로 걸기 전에는 검사가 실패해도 GitHub이 병합을 막지 않습니다.
+4. 지적이 믿을 만하면 `main` 브랜치 보호에서 `claude-review`를 필수 검사로 겁니다. 비공개 저장소는 GitHub Pro 이상이어야 합니다.
+
+알아 둘 점:
+
+- PR과 푸시마다 구독 사용량(또는 API 요금)과 GitHub Actions 시간을 씁니다. 새 커밋을 올리면 앞 커밋의 리뷰는 멈춥니다. 모델은 `ciReview.model`로 정합니다.
+- 봇이 연 PR은 `ciReview.allowedBots`에 적은 봇만 리뷰합니다. Dependabot PR은 GitHub이 비밀값을 따로 관리하므로 Dependabot 비밀값에도 넣어야 합니다.
+- Claude는 파일을 읽기만 합니다. 명령을 실행하거나 코드를 고치지 못해서, 테스트와 빌드는 따로 돌려야 합니다. 잠금 파일(`pnpm-lock.yaml` 등)의 내용은 보지 않습니다.
+- 저장소에 쓸 수 있는 사람은 PR에서 이 워크플로 파일을 바꿔 리뷰를 피할 수 있습니다. 실수를 막는 장치이지, 일부러 피하는 사람을 막는 장치는 아닙니다.
+- 끄려면 설정을 끄고 워크플로 파일을 지웁니다. 필수 검사로 걸었다면 그것부터 풉니다.
 
 ## 버그가 들어왔을 때
 

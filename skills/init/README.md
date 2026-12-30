@@ -15,6 +15,7 @@ Claude가 따르는 전체 절차는 [`SKILL.md`](SKILL.md)에 있습니다(영�
 | `CLAUDE.md` | `@AGENTS.md` 가져오기 |
 | `docs/dev-harness.md` | 역할, 프로세스, 스택·디자인 시스템 규칙, 백엔드 협업, 검사, 기록, 배포와 운영(배포 순서, 실제 자료 수정, 현장 피드백, 마무리) 규칙 (관리 블록) |
 | `.gitignore` | 내 컴퓨터에만 해당하는 값을 담는 `.harness/config.local.json`, `.harness/local/` |
+| `.github/workflows/claude-review.yml` | PR마다 도는 [CI 코드 리뷰](../../docs/workflow.md). `ciReview`를 켰을 때만 만들고, 파일 전체를 관리합니다. |
 
 다시 렌더링해도 마커 안쪽만 바뀝니다. 마커 바깥에 직접 쓴 내용은 그대로 남습니다.
 

@@ -15,6 +15,7 @@ Pick the type of work first, then follow its order. A step that is not needed is
 - A request to change a screen in the middle of the work also starts from the design and is approved again.
 - To block new features and design changes from skipping steps, turn on the [stage gate](../hooks/README.en.md).
 - To make sure gstack `/autoplan` (before code) and `/review` (before a PR) are not forgotten, turn on the [gstack gate](../hooks/README.en.md).
+- To have every PR reviewed automatically, turn on [code review in CI](#code-review-in-ci-cireview).
 
 ## Working from issues (`workflow.issueFirst`)
 
@@ -40,6 +41,34 @@ The usual GitHub way of working: every task is an issue, and big work is grouped
 5. **Enforced**: a hook blocks creating a PR without an issue reference. Epics, labels and one PR per issue are rules Claude follows; no hook enforces them.
 
 With the workflow on, creating issues, progress comments and label changes need no extra confirmation. Commits, pushes, PRs and merges still happen only when the user asks.
+
+## Code review in CI (`ciReview`)
+
+Every time a PR is opened or pushed to, Claude reviews its last commit in GitHub Actions. It runs even when a session forgets to review, and as a required check it also stops merges made on the GitHub website.
+
+| Result | `claude-review` check |
+|---|---|
+| GO: no critical or high finding, and the whole change was read | passes |
+| NO-GO: a critical or high finding | fails |
+| No verdict: an error, a usage limit, a timeout, a missing secret, a PR from a fork | fails |
+| Draft PR | fails (not reviewed) |
+
+The verdict stays in one PR comment as `VERDICT: GO (head=<commit>)`, and a new push updates that comment.
+
+To turn it on:
+
+1. Add `"ciReview": {"enabled": true}` to the config and run `/lofo-dev-harness:init --refresh`. This creates `.github/workflows/claude-review.yml`.
+2. Add one repository secret. To use a Claude subscription, put the value from `claude setup-token` in `CLAUDE_CODE_OAUTH_TOKEN`. To pay through the API, put the key in `ANTHROPIC_API_KEY`. The Claude GitHub App is not needed.
+3. Watch the results for a few days. Until the check is required, a failure does not stop a merge on GitHub.
+4. Once you trust the findings, make `claude-review` a required check in the branch protection of `main`. A private repository needs GitHub Pro or higher.
+
+Good to know:
+
+- Each PR and push uses your subscription (or API credit) and GitHub Actions minutes. A new push stops the review of the commit before it. Set the model with `ciReview.model`.
+- Of the PRs that bots open, only those by bots in `ciReview.allowedBots` are reviewed. GitHub keeps separate secrets for Dependabot, so its PRs also need the secret there.
+- Claude only reads files. It cannot run commands or change code, so tests and builds still run elsewhere. It does not see the contents of lockfiles such as `pnpm-lock.yaml`.
+- Anyone who can write to the repository can change this workflow file in a PR and avoid the review. It guards against mistakes, not against someone who wants to get around it.
+- To turn it off, turn it off in the config and delete the workflow file. If the check is required, remove that first.
 
 ## When a bug comes in
 

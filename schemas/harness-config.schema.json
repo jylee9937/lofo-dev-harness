@@ -286,6 +286,25 @@
         }
       }
     },
+    "ciReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "description": "Code review in CI. init writes .github/workflows/claude-review.yml: Claude reviews the last commit of every pull request, and the claude-review check fails unless the verdict is GO. Needs the repository secret CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY. Whether the check blocks merging is set in GitHub branch protection.",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "model": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(\\[1m\\])?$",
+          "description": "Model name or alias for the review. Default: Claude Code's default model for the account."
+        },
+        "allowedBots": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9-]+(\\[bot\\])?$" },
+          "description": "Bots whose pull requests are reviewed, such as `claude[bot]`. The review of any other bot's pull request fails."
+        }
+      }
+    },
     "security": {
       "type": "object",
       "additionalProperties": false,
