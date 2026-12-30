@@ -487,6 +487,21 @@ class Variants(ProjectTestCase):
             with self.subTest(bad=bad):
                 self.assertIn(message, "\n".join(render.validate(cfg)))
 
+    def test_gstack_gate(self):
+        for lang, gate in (("ko", "### gstack 관문"), ("en", "### gstack gate")):
+            cfg = copy.deepcopy(EXAMPLE)
+            cfg["language"] = lang
+            docs = render.render_documents(cfg)
+            self.assertNotIn(gate, docs["doc_block"])
+            self.assertNotIn("/autoplan", docs["agents_block"] + docs["doc_block"])
+            cfg["workflow"] = {"gstackGate": True}
+            self.assertEqual(render.validate(cfg), [])
+            docs = render.render_documents(cfg)
+            self.assertIn(gate, docs["doc_block"])
+            self.assertIn("/autoplan", docs["agents_block"])
+        cfg["integrations"]["gstack"] = False
+        self.assertIn("needs integrations.gstack", "\n".join(render.validate(cfg)))
+
     def test_bug_flow(self):
         for lang, head, kinds, step in (("ko", "### 버그가 들어왔을 때", "버그는 고치기 전에 분류한다", "재현과 분류"),
                                         ("en", "### When a bug comes in", "Classify a bug before fixing it", "Reproduce and classify")):

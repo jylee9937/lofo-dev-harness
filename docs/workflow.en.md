@@ -14,6 +14,7 @@ Pick the type of work first, then follow its order. A step that is not needed is
 - When input fields or stored data change, follow the new feature order.
 - A request to change a screen in the middle of the work also starts from the design and is approved again.
 - To block new features and design changes from skipping steps, turn on the [stage gate](../hooks/README.en.md).
+- To make sure gstack `/autoplan` (before code) and `/review` (before a PR) are not forgotten, turn on the [gstack gate](../hooks/README.en.md).
 
 ## Working from issues (`workflow.issueFirst`)
 

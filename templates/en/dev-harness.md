@@ -62,7 +62,7 @@ Pre-development artifacts go through **write → review → approve** before the
 | 6 | QA | Gate and e2e results, code review | §7 |
 | 7 | Release | PR merge and deploy | §3, §5, §9 |
 
-How to review: {{#gstack}}gstack skills (plans `/plan-ceo-review`, screens `/plan-design-review`, tech `/plan-eng-review`).{{/gstack}}{{^gstack}}give Claude subagents analyst, architect and critic roles{{#codex}}, and get a second opinion from Codex{{/codex}}.{{/gstack}}
+How to review: {{#gstack}}gstack skills ({{#gstack_gate}}`/autoplan` before code, `/review` before a PR; one at a time: {{/gstack_gate}}plans `/plan-ceo-review`, screens `/plan-design-review`, tech `/plan-eng-review`).{{/gstack}}{{^gstack}}give Claude subagents analyst, architect and critic roles{{#codex}}, and get a second opinion from Codex{{/codex}}.{{/gstack}}
 
 ### Order by type of work
 
@@ -126,6 +126,20 @@ The record is `.harness/work/<branch>.json`, committed with the change. Do not e
 
 The hook only sees that a record exists. Record only approvals and permissions the user really gave. Screen code changed by Codex or a shell command is not caught at that moment, only when the PR is created.
 {{/stage_gate}}
+{{#gstack_gate}}
+
+### gstack gate
+
+| When | Blocked if | Type of work |
+|---|---|---|
+| Editing code | there is no record of a finished and approved `/autoplan` | `feat` · `design` |
+| Creating a PR (drafts excepted) | there is no record of a finished `/review`, or the code changed after it | all |
+
+- The hook writes the record when a review runs to its end. Do not write it by hand. A review that was started and dropped does not count.
+- An `/autoplan` that ran before the work branch was made counts for the one branch that edits code next.
+- See where things stand with the plugin's `scripts/gstack_gate.py status` (the block message gives the full path).
+- `skip autoplan|review --reason <why> --quote "<the user's words>"`: only when **the user allowed it**. Skipping `/review` covers only the current code.
+{{/gstack_gate}}
 
 ### Screen design and UX review
 

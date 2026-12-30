@@ -188,12 +188,13 @@ lofo-dev-harness/
 │  ├─ hooks.json               ✅
 │  ├─ codex-routing-reminder.py ✅ 감시할 경로 패턴을 프로젝트 설정에서 읽음. 작은 수정은 건너뛰고 파일마다 세션에 한 번
 │  ├─ collab-guard.py          ✅ 커밋·푸시·PR·배포 직전에 "요청한 때만" 알림, PR 직전에는 본문 틀도 알림
-│  └─ issue-link-guard.py      ✅ 이슈 먼저 작업하기: 이슈 연결 없는 `gh pr create`를 막음 (막는 훅은 이것과 stage.py 둘)
+│  └─ issue-link-guard.py      ✅ 이슈 먼저 작업하기: 이슈 연결 없는 `gh pr create`를 막음 (막는 훅은 이것과 stage.py, gstack_gate.py 셋)
 ├─ agents/                     # QA 판단 에이전트 (시각, 흐름, 반박 검증)
 ├─ scripts/
 │  ├─ render.py                ✅ 설정 → AGENTS.md 블록, CLAUDE.md, 하네스 문서, .gitignore
 │  ├─ flow.py                  ✅ 흐름 검증·구조 검사(check) → HTML 검토 보드(build)
 │  ├─ stage.py                 ✅ 단계 관문: 단계 기록 명령과 막는 훅을 한 파일에 (다른 저장소에 이 파일만 복사해 켤 수 있음)
+│  ├─ gstack_gate.py           ✅ gstack 관문: `/autoplan` 없는 코드 수정과 `/review` 없는 PR을 막음
 │  ├─ security.py              ✅ 보안 관문: scope · scan · audit · prompt · verdict
 │  └─ …                        # Codex 러너·재시도·연쇄 실행, DB 잠금, worktree 생성
 ├─ templates/{ko,en}/          ✅ 두 언어가 같은 파일 구성
@@ -238,7 +239,7 @@ init이 프로젝트에 설정 파일 하나를 만들고, 훅·스크립트·�
 | `codexRouting` | 라우팅 훅이 쓰는 경로 정규식 (소스 코드, 제외, 백엔드 민감 경로) |
 | `docs` | 하네스 문서·핸드오프 위치, 핸드오프 크기 상한 |
 | `integrations` | 노트 앱, 디자인 도구, 화면 정본(`designSource`: 흐름 파일 → 시안 단계부터 디자인 도구), gstack, 할 일 앱 |
-| `workflow` | `issueFirst`: 이슈 먼저 작업하기 (이슈 → 번호 붙은 브랜치 → `Closes #번호` PR, 연결 없는 PR은 훅이 막음). `stageGate`: 단계 관문, `screenCode`: 화면 코드로 볼 경로 정규식 |
+| `workflow` | `issueFirst`: 이슈 먼저 작업하기 (이슈 → 번호 붙은 브랜치 → `Closes #번호` PR, 연결 없는 PR은 훅이 막음). `stageGate`: 단계 관문, `gstackGate`: gstack 관문, `screenCode`: 화면 코드로 볼 경로 정규식 |
 | `designSystem` | 디자인 시스템(astryx/shadcn/other/none), 이름, 테마, 프리셋, 문서 위치. 없으면 `none`과 같음 |
 | `autonomous` | 자율 모드일 때 필수: 시간대, 작업 시간, 정리 시각, 결정 질문 시각, 주간 사용량 상한 |
 
@@ -272,6 +273,7 @@ init이 프로젝트에 설정 파일 하나를 만들고, 훅·스크립트·�
 3-6. **단계 관문** ✅ (v0.11): `workflow.stageGate`, stage.py, `design` 종류의 이슈·PR 틀, 작업 종류별 순서
 3-7. **버그 분류와 흐름** ✅ (v0.12): 개발 하네스 §2, `fix` 틀, start-task 분류
 3-8. **에픽 > 이슈 > PR** ✅ (v0.13): 에픽 틀, `준비됨` 조건, 상태 라벨, start-task의 에픽 나누기와 준비된 이슈 고르기
+3-9. **gstack 관문** ✅ (v0.14): `workflow.gstackGate`, gstack_gate.py. 검토가 끝났다는 기록은 훅이 남김
 4. **QA 모듈**
 5. **자율 모드**: night-shift, Codex 러너 스크립트, worktree 슬롯과 DB 잠금
 6. **추가 프리셋**: Vite ✅, Firebase ✅ (v0.6) / GCP, AWS는 다음

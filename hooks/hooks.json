@@ -1,5 +1,5 @@
 {
-  "description": "lofo-dev-harness hooks. Reminders (never block): before source edits, delegate to Codex first and security-gate paths need GO; before commit, push, PR, merge or deploy, only when the user asks. Two blocking checks, both opt-in: with workflow.issueFirst, `gh pr create` without an issue reference; with workflow.stageGate, screen edits before the design is approved, and PRs, merges and deploys without a comparison with the design or a needed security GO (feat and design work only). All silent without .harness/config.json.",
+  "description": "lofo-dev-harness hooks. Reminders (never block): before source edits, delegate to Codex first and security-gate paths need GO; before commit, push, PR, merge or deploy, only when the user asks. Three blocking checks, all opt-in: with workflow.issueFirst, `gh pr create` without an issue reference; with workflow.gstackGate, code edits before gstack /autoplan (feat and design work) and PRs whose current code gstack /review has not seen; with workflow.stageGate, screen edits before the design is approved, and PRs, merges and deploys without a comparison with the design or a needed security GO (feat and design work only). All silent without .harness/config.json.",
   "hooks": {
     "PreToolUse": [
       {
@@ -13,6 +13,11 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/stage.py\" hook",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/gstack_gate.py\" hook",
             "timeout": 20
           }
         ]
@@ -34,6 +39,21 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/stage.py\" hook",
             "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/gstack_gate.py\" hook",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*__create_pull_request",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/gstack_gate.py\" hook",
+            "timeout": 20
           }
         ]
       }
@@ -44,6 +64,18 @@
           {
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/stage.py\" hook",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/gstack_gate.py\" hook",
             "timeout": 20
           }
         ]
